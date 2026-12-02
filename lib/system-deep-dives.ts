@@ -6,6 +6,7 @@ import { paymentImplementations } from "@/content/system-deep-dives/implementati
 import type { ImplementationMap, InfrastructureMap } from "@/content/system-deep-dives/types";
 import { merchantDeepDives } from "@/content/system-deep-dives/merchant";
 import { paymentDeepDives } from "@/content/system-deep-dives/payments";
+import { systemTopologies } from "@/content/system-deep-dives/topology";
 import { systems } from "@/content/system-deep-dives/summaries";
 import { getWorkBySlug } from "@/lib/work";
 
@@ -28,11 +29,14 @@ const deepDives = [...merchantDeepDives, ...paymentDeepDives].map((dive) => {
   const implementation = implementations[dive.slug];
   if (!implementation) throw new Error(`Missing implementation map for systems design page: ${dive.slug}`);
 
+  const topology = systemTopologies[dive.slug];
+  if (!topology) throw new Error(`Missing system topology: ${dive.slug}`);
+
   return {
     ...dive,
     onePager,
     summary: project.summary,
-    diagrams: { ...dive.diagrams, infrastructure: infrastructureMap, implementation },
+    diagrams: { ...dive.diagrams, infrastructure: infrastructureMap, implementation, topology },
     title: project.title,
     organization: project.organization,
     timeframe: project.timeframe,

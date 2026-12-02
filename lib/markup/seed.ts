@@ -1,4 +1,5 @@
-import { convertToExcalidrawElements } from "@excalidraw/excalidraw";
+import { ROUNDNESS, convertToExcalidrawElements } from "@excalidraw/excalidraw";
+import type { SystemTopology } from "@/content/system-deep-dives/topology";
 import type { ImplementationMap, InfrastructureMap, MarkupDiagrams, SystemDiagrams } from "@/content/system-deep-dives/types";
 
 type Board = keyof MarkupDiagrams | "blank";
@@ -16,6 +17,11 @@ const PANEL = "#f1e6cf";
 const ACCENT = "#286663";
 const ACCENT_FILL = "#d9e9e1";
 const CAUTION_FILL = "#f4dfcd";
+const TOPOLOGY_PAPER = "#f5f0e5";
+const TOPOLOGY_INK = "#17352f";
+const TOPOLOGY_MUTED = "#435950";
+const CALL_STROKE = "#275e57";
+const ASYNC_STROKE = "#884024";
 
 function wrap(text: string, maxCharacters: number) {
   const lines: string[] = [];
@@ -32,19 +38,19 @@ function wrap(text: string, maxCharacters: number) {
   return lines;
 }
 
-function rect(id: string, x: number, y: number, width: number, height: number, fill: string): Skeleton {
+function rect(id: string, x: number, y: number, width: number, height: number, fill: string) {
   return {
     id: `guide-${id}`, type: "rectangle", x, y, width, height,
     strokeColor: INK, backgroundColor: fill, fillStyle: "solid", strokeWidth: 2,
     roughness: 0, locked: true
-  };
+  } satisfies Skeleton;
 }
 
-function label(id: string, x: number, y: number, text: string, fontSize: number, strokeColor = INK): Skeleton {
+function label(id: string, x: number, y: number, text: string, fontSize: number, strokeColor = INK) {
   return {
     id: `guide-${id}`, type: "text", x, y, text, fontSize,
     fontFamily: 2, strokeColor, roughness: 0, locked: true
-  };
+  } satisfies Skeleton;
 }
 
 function connector(id: string, path: Point[], direction: "in" | "out" | "both" | "none", strokeColor = INK, dashed = false): Skeleton {
@@ -348,6 +354,149 @@ function runtimeNotes(boundaries: ImplementationMap["runtime"]): Skeleton[] {
   return [rect("runtime-paper", x, 0, width, y + 10, PAPER), ...nodes];
 }
 
+function topologyIcon(id: string, kind: SystemTopology["nodes"][number]["kind"], x: number, y: number): Skeleton[] {
+  const outline = (part: string, type: "rectangle" | "ellipse", dx: number, dy: number, width: number, height: number): Skeleton => ({
+    ...rect(`${id}-icon-${part}`, x + dx, y + dy, width, height, "transparent"),
+    type, strokeColor: CALL_STROKE, strokeWidth: 1.6
+  });
+  const line = (part: string, path: Point[]): Skeleton => {
+    const [[dx, dy]] = path;
+    const points = path.map(([px, py]): Point => [px - dx, py - dy]);
+    return {
+      id: `guide-${id}-icon-${part}`, type: "line", x: x + dx, y: y + dy,
+      points: points as LinearPoints, strokeColor: CALL_STROKE, strokeWidth: 1.6,
+      roughness: 0, locked: true
+    };
+  };
+  const cylinder = () => [
+    outline("surface", "ellipse", 4, 3, 20, 7),
+    line("body", [[4, 6.5], [4, 22], [6, 24], [14, 26], [22, 24], [24, 22], [24, 6.5]])
+  ];
+
+  switch (kind) {
+    case "client":
+      return [
+        outline("screen", "rectangle", 2, 3, 24, 16),
+        line("stand", [[14, 19], [14, 25]]),
+        line("base", [[8, 25], [20, 25]])
+      ];
+    case "service":
+      return [
+        outline("upper", "rectangle", 3, 4, 22, 8),
+        outline("lower", "rectangle", 3, 16, 22, 8),
+        outline("light-1", "ellipse", 7, 7, 2, 2),
+        outline("light-2", "ellipse", 7, 19, 2, 2),
+        line("slot-1", [[14, 8], [21, 8]]),
+        line("slot-2", [[14, 20], [21, 20]])
+      ];
+    case "worker":
+      return [
+        line("cog", [[11, 2], [17, 2], [17, 6], [20, 8], [23, 6], [26, 11], [23, 13],
+          [23, 15], [26, 17], [23, 22], [20, 20], [17, 22], [17, 26], [11, 26],
+          [11, 22], [8, 20], [5, 22], [2, 17], [5, 15], [5, 13], [2, 11],
+          [5, 6], [8, 8], [11, 6], [11, 2]]),
+        outline("hub", "ellipse", 10, 10, 8, 8)
+      ];
+    case "store":
+      return [
+        ...cylinder(),
+        line("tier", [[4, 14], [7, 16], [14, 17.5], [21, 16], [24, 14]])
+      ];
+    case "cache":
+      return [
+        ...cylinder(),
+        line("bolt", [[15, 11], [11, 17], [16, 17], [13, 23]])
+      ];
+    case "index":
+      return [
+        line("document", [[12, 25], [4, 25], [4, 3], [14, 3], [20, 9], [20, 11]]),
+        line("fold", [[14, 3], [14, 9], [20, 9]]),
+        outline("lens", "ellipse", 12, 12, 10, 10),
+        line("handle", [[20.5, 20.5], [26, 26]])
+      ];
+    case "external":
+      return [
+        line("cloud", [[7, 23], [3, 21], [1, 17], [3, 13], [7, 11], [10, 6],
+          [15, 5], [19, 7], [21, 11], [25, 13], [27, 17], [25, 21], [21, 23], [7, 23]])
+      ];
+    case "queue":
+      return [6, 14, 22].flatMap((row, index) => [
+        outline(`message-${index}`, "rectangle", 3, row - 2, 4, 4),
+        line(`row-${index}`, [[11, row], [25, row]])
+      ]);
+  }
+}
+
+function topology({ title, caption, width, height, boundaries, nodes, edges }: SystemTopology): Skeleton[] {
+  const inset = 24;
+  const top = 66;
+  const captionLines = wrap(caption, Math.floor(width / 8));
+  const board: Skeleton[] = [
+    rect("topology-paper", 0, 0, width + inset * 2, top + height + captionLines.length * 20 + 34, TOPOLOGY_PAPER),
+    label("topology-title", inset, 22, title, 24, TOPOLOGY_INK),
+    label("topology-caption", inset, top + height + 10, captionLines.join("\n"), 15, TOPOLOGY_MUTED)
+  ];
+  const hasAsync = edges.some(({ kind }) => kind === "async");
+  const legendRight = width + inset;
+  const directX = legendRight - (hasAsync ? 220 : 83);
+  board.push(connector("topology-legend-direct", [[directX, 36], [directX + 24, 36]], "out", CALL_STROKE));
+  board.push(label("topology-legend-direct-label", directX + 32, 28, "Direct", 14, TOPOLOGY_MUTED));
+  if (hasAsync) {
+    const asyncX = legendRight - 124;
+    board.push(connector("topology-legend-async", [[asyncX, 36], [asyncX + 24, 36]], "out", ASYNC_STROKE, true));
+    board.push(label("topology-legend-async-label", asyncX + 32, 28, "Asynchronous", 14, TOPOLOGY_MUTED));
+  }
+  const centerLabel = (id: string, x: number, y: number, text: string, size: number, color: string): Skeleton => ({
+    ...label(id, x, y, text, size, color),
+    textAlign: "center", verticalAlign: "middle"
+  });
+
+  boundaries.forEach(({ id, label: name, x, y, width, height }) => {
+    board.push({
+      ...rect(`topology-${id}-boundary`, x + inset, y + top, width, height, "transparent"),
+      strokeColor: "#78897d", strokeWidth: 1, strokeStyle: "dashed"
+    });
+    board.push(label(`topology-${id}-boundary-title`, x + inset + 12, y + top + 9, name, 14, TOPOLOGY_MUTED));
+  });
+
+  edges.forEach(({ points, kind }, index) => {
+    const dashed = kind === "async";
+    const path = points.map(([x, y]): Point => [x + inset, y + top]);
+    board.push(connector(`topology-edge-${index}`, path, "out", dashed ? ASYNC_STROKE : CALL_STROKE, dashed));
+  });
+
+  const edgeLabelSize = 13;
+  const metrics = document.createElement("canvas").getContext("2d");
+  if (metrics) metrics.font = `${edgeLabelSize}px Helvetica, sans-serif`;
+  edges.forEach(({ kind, label: name, labelX, labelY }, index) => {
+    const x = labelX + inset;
+    const y = labelY + top;
+    if (metrics) {
+      const maskWidth = metrics.measureText(name).width + 6;
+      board.push({
+        ...rect(`topology-edge-${index}-mask`, x - maskWidth / 2, y - 8, maskWidth, 16, TOPOLOGY_PAPER),
+        strokeColor: "transparent", strokeWidth: 0
+      });
+    }
+    board.push(centerLabel(`topology-edge-${index}-label`, x, y, name, edgeLabelSize, kind === "async" ? ASYNC_STROKE : CALL_STROKE));
+  });
+
+  nodes.forEach(({ id, label: name, detail, kind, x, y, width, height }) => {
+    const left = x + inset;
+    const topEdge = y + top;
+    const centerX = left + width / 2;
+    const centerY = topEdge + height / 2;
+    board.push({
+      ...rect(`topology-${id}-node`, left, topEdge, width, height, PAPER),
+      strokeColor: "#42645c", strokeWidth: 1.5, roundness: { type: ROUNDNESS.ADAPTIVE_RADIUS, value: 8 }
+    });
+    board.push(...topologyIcon(`topology-${id}`, kind, centerX - 14, centerY - 34));
+    board.push(centerLabel(`topology-${id}-name`, centerX, centerY + 8, name, 16, TOPOLOGY_INK));
+    board.push(centerLabel(`topology-${id}-detail`, centerX, centerY + 27, detail, 13, TOPOLOGY_MUTED));
+  });
+  return board;
+}
+
 function stableSeed(id: string) {
   let hash = 2166136261;
   for (const character of id) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
@@ -355,7 +504,8 @@ function stableSeed(id: string) {
 }
 
 export function buildMarkupScene(diagrams: MarkupDiagrams, board: Board): ReturnType<typeof convertToExcalidrawElements> {
-  const seeds = board === "architecture" ? architecture(diagrams.architecture)
+  const seeds = board === "topology" ? topology(diagrams.topology)
+    : board === "architecture" ? architecture(diagrams.architecture)
     : board === "implementation" ? documentedImplementation(diagrams.infrastructure, diagrams.implementation)
     : board === "infrastructure" ? infrastructure(diagrams.infrastructure)
     : board === "sequence" ? sequence(diagrams.sequence)

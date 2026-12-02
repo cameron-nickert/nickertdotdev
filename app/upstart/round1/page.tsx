@@ -63,7 +63,7 @@ export default function RoundOnePage() {
             <h2 id="systems-title">Selected systems</h2>
             <Link href="/work/all" className={styles.link}>Full project archive <span aria-hidden="true">↗</span></Link>
           </div>
-          <p className={styles.roundLead}>Each system shows a design choice, my contribution, and the outcome. Open a walkthrough to follow a representative operation.</p>
+          <p className={styles.roundLead}>Each project has an architecture diagram you can draw on and a sequence you can follow one step at a time.</p>
           <nav className={styles.roundIndex} aria-label="Jump to a selected system">
             <ul>
               {projects.map((project) => (
@@ -105,8 +105,8 @@ export default function RoundOnePage() {
                   </div>
                 </details>
                 <div className={styles.roundLinks}>
-                  <Link className={styles.link} href={project.href} aria-label={`Systems design deep dive: ${project.title}`}>
-                    Systems design deep dive <span aria-hidden="true">↗</span>
+                  <Link className={styles.link} href={`${project.href}#architecture`} aria-label={`Open architecture diagram for ${project.title}`}>
+                    Open architecture diagram <span aria-hidden="true">↗</span>
                   </Link>
                   <Link className={styles.link} href={project.projectHref} aria-label={`${project.projectLabel}: ${project.title}`}>
                     {project.projectLabel} <span aria-hidden="true">↗</span>

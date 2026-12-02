@@ -9,6 +9,7 @@ This is Cameron Nickert's Next.js 15 App Router portfolio. Keep edits grounded i
 - `app/work/all/page.tsx` and `content/project-history.ts`: project archive.
 - `content/profile.ts` and `content/work.ts`: profile and selected work.
 - `app/globals.css`: base styles; `app/comic.css`: homepage; `app/reading-room.css`: archive/detail pages; `app/theme.css`: light/dark styles.
+- `content/system-deep-dives/topology.ts`: logical architecture, icon roles, and labeled arrow routes shared by the Architecture tab and its drawing room. Check label spacing in both renderers when editing a graph. Use a new board ID for layout changes that would move existing annotations.
 - `components/`: navigation, interactions, and shared UI. Static artwork lives in `public/assets/` and `public/images/`.
 
 Homepage chapter order is represented in **three places**: the sections in `app/page.tsx`, `navItems` in `components/SiteHeader.tsx`, and `chapterIds`/`names` in `components/ComicExperience.tsx`. Update all three when moving or renaming chapters, including visible chapter numbers and `aria-label`s. The résumé cover opens `/resume/fullscreen` through `components/ResumeCoverLink.tsx`.

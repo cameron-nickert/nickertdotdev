@@ -79,6 +79,7 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
           href={project.href}
           operation={project.operation}
           sequence={project.diagrams.sequence}
+          graph={project.diagrams.topology}
           infrastructure={project.diagrams.infrastructure}
           implementation={project.diagrams.implementation}
           decision={project.decision}

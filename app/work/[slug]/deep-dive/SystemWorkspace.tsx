@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type KeyboardEvent } from "react";
 import type { ImplementationMap, InfrastructureMap, SystemDeepDive } from "@/content/system-deep-dives/types";
+import type { SystemTopology } from "@/content/system-deep-dives/topology";
 import FlowPresentation from "./FlowPresentation";
 import InfrastructureDiagram from "./InfrastructureDiagram";
 import styles from "./deep-dive.module.css";
@@ -13,6 +14,7 @@ type Props = Pick<SystemDeepDive, "operation" | "decision" | "exception"> & {
   title: string;
   href: string;
   sequence: SystemDeepDive["diagrams"]["sequence"];
+  graph: SystemTopology;
   infrastructure: InfrastructureMap;
   implementation: ImplementationMap;
 };
@@ -31,7 +33,7 @@ function readSelection(hash: string): Selection {
   return hash === "#failure-modes" ? { ...sequenceView, failure: true } : sequenceView;
 }
 
-export default function SystemWorkspace({ title, href, operation, sequence, infrastructure, implementation, decision, exception }: Props) {
+export default function SystemWorkspace({ title, href, operation, sequence, infrastructure, graph, implementation, decision, exception }: Props) {
   const [selection, setSelection] = useState(sequenceView);
   const [failureVisits, setFailureVisits] = useState(0);
   const { view, scale, failure } = selection;
@@ -76,7 +78,7 @@ export default function SystemWorkspace({ title, href, operation, sequence, infr
     event.currentTarget.querySelector<HTMLButtonElement>(`#system-tab-${target}`)?.focus();
   }
 
-  const board = view === "sequence" ? "sequence" : scale ? "infrastructure" : "implementation";
+  const board = view === "sequence" ? "sequence" : scale ? "infrastructure" : "topology";
   const markup = `${href}/markup#board=${board}`;
 
   return (
@@ -124,7 +126,7 @@ export default function SystemWorkspace({ title, href, operation, sequence, infr
           ) : null}
         </div>
         <div id="system-panel-architecture" role="tabpanel" aria-labelledby="system-tab-architecture" hidden={view !== "architecture"}>
-          {view === "architecture" ? <InfrastructureDiagram diagram={infrastructure} implementation={implementation} showScaleOptions={scale} /> : null}
+          {view === "architecture" ? <InfrastructureDiagram graph={graph} diagram={infrastructure} implementation={implementation} showScaleOptions={scale} /> : null}
         </div>
       </section>
       <section id="trade-offs" className={`panel ${styles.decision}`} aria-labelledby="decision-title">

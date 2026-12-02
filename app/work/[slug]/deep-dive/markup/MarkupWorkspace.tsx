@@ -17,10 +17,11 @@ type Session = {
 
 const primaryBoards = [
   { id: "sequence", label: "Sequence" },
-  { id: "implementation", label: "Architecture" }
+  { id: "topology", label: "Architecture" }
 ] as const;
 const secondaryBoards = [
   { id: "infrastructure", label: "Scale options" },
+  { id: "implementation", label: "Implementation notes" },
   { id: "architecture", label: "Component map" },
   { id: "failure", label: "Failure modes" },
   { id: "blank", label: "Blank board" }
@@ -78,8 +79,10 @@ export default function MarkupWorkspace({ project, href, title, diagrams }: {
       const savedRoom = saved.get("room") ?? "";
       const hasSavedRoom = !params.has("room") && roomPattern.test(savedRoom);
       const room = hasInvite ? explicitRoom : hasSavedRoom ? savedRoom : newRoom();
-      const board = parseBoard(params.get("board")) ?? (hasInvite ? "architecture" : "sequence");
-      const start = parseBoard(params.get("start")) ?? (hasSavedRoom ? parseBoard(saved.get("start")) : undefined) ?? board;
+      const requestedBoard = parseBoard(params.get("board"));
+      const board = requestedBoard ?? (hasInvite ? "architecture" : "sequence");
+      const savedStart = hasSavedRoom && !requestedBoard ? parseBoard(saved.get("start")) : undefined;
+      const start = parseBoard(params.get("start")) ?? savedStart ?? board;
       const next = { room, board, start, guest };
       const location = urlFor(next);
       if (location !== window.location.href) window.history.replaceState(window.history.state, "", location);
@@ -116,7 +119,7 @@ export default function MarkupWorkspace({ project, href, title, diagrams }: {
   }
 
   let back = "#presentation";
-  if (session?.board === "implementation" || session?.board === "architecture") back = "#architecture";
+  if (session?.board === "topology" || session?.board === "implementation" || session?.board === "architecture") back = "#architecture";
   if (session?.board === "infrastructure") back = "#scale";
   if (session?.board === "failure") back = "#failure-modes";
 

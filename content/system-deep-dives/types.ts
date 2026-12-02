@@ -1,3 +1,5 @@
+import type { SystemTopology } from "./topology";
+
 type DiagramConnection = { node: string; relation: string; direction: "in" | "out" | "both" };
 type DiagramBranch = { condition: string; result: string };
 
@@ -66,6 +68,7 @@ export type ImplementationMap = {
 };
 
 export type MarkupDiagrams = SystemDiagrams & {
+  topology: SystemTopology;
   infrastructure: InfrastructureMap;
   implementation: ImplementationMap;
 };
