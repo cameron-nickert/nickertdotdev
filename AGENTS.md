@@ -31,6 +31,12 @@ PORT=3100 npm start
 
 Stop the production server before rebuilding. Do not run dev and production servers on the same port.
 
+## Live markup
+
+The deep-dive markup workspace runs Excalidraw on locked diagram guides. `server.mjs` serves Next.js and upgrades `/live-markup` to a WebSocket. Both npm entry points start this server. Verify collaborative changes with two connections using the same invite link and a third connection in a different room.
+
+Local rooms use process memory. Cloud Run uses the default Firestore database in `us-east1`, with application credentials from its runtime service account. The workspace accepts diagram edits from browsers with the room link. Drawings expire 24 hours after their last update, and presence uses a two-minute lease. Firestore TTL uses `expiresAt` on the `portfolioMarkupElements` and `portfolioMarkupGuests` collection groups. Browser guests only connect to the WebSocket.
+
 ## Check changes
 
 ```bash

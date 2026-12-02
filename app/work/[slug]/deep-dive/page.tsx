@@ -6,6 +6,7 @@ import PublicProjectLinks from "@/components/PublicProjectLinks";
 import { getSystemDeepDives } from "@/lib/system-deep-dives";
 import { ArchitectureDiagram, FailureDiagram, SequenceDiagram } from "./Diagrams";
 import FlowPresentation from "./FlowPresentation";
+import MarkupEntry from "./MarkupEntry";
 import styles from "./deep-dive.module.css";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -63,6 +64,7 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
             <dd>{project.constraint}</dd>
           </dl>
           <div className={styles.links}>
+            <MarkupEntry href={`${project.href}/markup`} />
             <a className="text-link" href="#presentation">Present the flow</a>
             <a className="text-link" href="#outcome">See the impact</a>
             <Link className="text-link" href={project.projectHref}>{project.projectLabel}</Link>
@@ -94,6 +96,7 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
             <section id="architecture" className={`panel ${styles.panel}`} aria-labelledby="architecture-title">
               <h2 id="architecture-title" className="section-title">Architecture and data</h2>
               <ArchitectureDiagram diagram={project.diagrams.architecture} />
+              <Link className="text-link" href={`${project.href}/markup#board=architecture`}>Mark up this map</Link>
               <dl className={styles.components}>
                 {project.components.map(({ name, responsibility, state }) => (
                   <div key={name} className={styles.component}>
@@ -118,6 +121,7 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
               <h2 id="walkthrough-title" className="section-title">One transaction</h2>
               <p className={styles.annotation}>{project.operation.title}</p>
               <SequenceDiagram diagram={project.diagrams.sequence} />
+              <Link className="text-link" href={`${project.href}/markup#board=sequence`}>Mark up this sequence</Link>
               <ol className={styles.flow} role="list">
                 {project.operation.steps.map(({ label, detail }, index) => (
                   <li key={label}>
@@ -166,6 +170,7 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
             <section id="failure-modes" className={`panel ${styles.panel}`} aria-labelledby="failure-modes-title">
               <h2 id="failure-modes-title" className="section-title">Failure modes</h2>
               <FailureDiagram diagram={project.diagrams.failure} />
+              <Link className="text-link" href={`${project.href}/markup#board=failure`}>Mark up these failure paths</Link>
               <div className={styles.entries}>
                 {project.edgeCases.map(({ title, response }) => (
                   <div key={title}>

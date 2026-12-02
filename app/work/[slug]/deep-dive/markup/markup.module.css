@@ -1,0 +1,121 @@
+.workspace {
+  --markup-surface: #fff7e5;
+  --markup-edge: #5b4a3b;
+  --markup-accent: #903f2d;
+  background: var(--color-paper);
+  color: var(--color-text);
+}
+
+:global(html[data-theme="dark"]) .workspace {
+  --markup-surface: #263d40;
+  --markup-edge: #8fa89e;
+  --markup-accent: #f4bd79;
+}
+
+.shell {
+  width: min(1560px, calc(100% - 44px));
+  margin: 0 auto;
+  padding-block: clamp(20px, 4vw, 44px);
+}
+
+.heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-bottom: 15px;
+  border-bottom: 2px solid var(--markup-edge);
+  padding-bottom: 10px;
+}
+
+.heading p { margin: 0 0 5px; color: var(--markup-accent); }
+
+.heading h1 {
+  margin: 0;
+  font: 400 clamp(2.25rem, 5vw, 4rem) / 1.05 var(--font-display);
+}
+
+.controls,
+.boardChooser,
+.invite,
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 10px;
+}
+
+.controls {
+  justify-content: space-between;
+}
+
+.boardChooser button,
+.invite button {
+  min-height: 40px;
+  padding: 7px 12px;
+  border: 1px solid var(--markup-edge);
+  border-radius: 2px;
+  background: var(--markup-surface);
+  color: var(--color-text);
+  font: 650 .83rem / 1.25 var(--font-body);
+  cursor: pointer;
+}
+
+.boardChooser button[aria-pressed="true"],
+.invite .share {
+  border-color: #142b30;
+  background: #f4bd79;
+  color: #142b30;
+}
+
+.boardChooser button:focus-visible,
+.invite button:focus-visible {
+  outline: 2px solid var(--markup-accent);
+  outline-offset: 3px;
+}
+
+.guestChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  color: var(--color-text);
+  font-size: .76rem;
+  font-weight: 650;
+}
+
+.hint,
+.loading {
+  margin-top: 8px;
+  color: var(--color-muted);
+  font-size: .83rem;
+}
+
+.copyStatus {
+  margin-inline-start: .65rem;
+  color: var(--markup-accent);
+  font-weight: 650;
+}
+
+.shareInput {
+  width: 100%;
+  margin-block: 8px 0;
+  padding: 5px 8px;
+  border: 1px solid var(--markup-edge);
+  background: var(--markup-surface);
+  color: var(--color-text);
+}
+
+.loading {
+  min-height: 16rem;
+}
+
+@media (max-width: 620px) {
+  .shell { width: calc(100% - 20px); }
+  .controls { align-items: start; }
+  .boardChooser, .invite { gap: 6px; }
+  .boardChooser button, .invite button { padding-inline: 8px; }
+}

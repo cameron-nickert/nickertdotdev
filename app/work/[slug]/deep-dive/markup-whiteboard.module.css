@@ -1,0 +1,163 @@
+.whiteboard {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 0.8rem;
+  background: var(--color-panel);
+  color: var(--color-text);
+}
+
+.ribbon,
+.session,
+.people,
+.person,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ribbon,
+.session,
+.people,
+.actions {
+  flex-wrap: wrap;
+}
+
+.ribbon {
+  justify-content: space-between;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.session,
+.people,
+.person {
+  min-width: 0;
+}
+
+.status,
+.person,
+.button {
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.status,
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.status {
+  white-space: nowrap;
+  margin-right: 0.15rem;
+}
+
+.status i {
+  width: 0.52rem;
+  height: 0.52rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-muted);
+}
+
+.status[data-status="online"] i {
+  background: #40a879;
+}
+
+.status[data-status="connecting"] i,
+.status[data-status="reconnecting"] i {
+  background: #be8922;
+}
+
+.people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person {
+  overflow-wrap: anywhere;
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: 2rem;
+  padding: 0.16rem 0.54rem 0.16rem 0.18rem;
+}
+
+.personIcon {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.43rem;
+  min-height: 1.43rem;
+  flex: none;
+  padding: 0.1rem;
+  color: #15121b;
+  border-radius: 100%;
+  background: #ccc0e6;
+  font-size: 0.74rem;
+}
+
+.button {
+  min-height: 2.45rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.32rem;
+  background: var(--color-paper);
+  color: inherit;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: currentColor;
+}
+
+.button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.canvas {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  height: clamp(420px, 72dvh, 920px);
+  isolation: isolate;
+}
+
+.canvas :global([data-testid="toolbar-embeddable"]),
+.canvas :global([data-testid="toolbar-magicframe"]),
+.canvas :global(.default-sidebar-trigger) {
+  display: none;
+}
+
+.note,
+.hint {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+.note {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.hint {
+  border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 650px) {
+  .canvas {
+    height: clamp(360px, 70dvh, 720px);
+  }
+}

@@ -1,0 +1,196 @@
+import { convertToExcalidrawElements } from "@excalidraw/excalidraw";
+import type { SystemDiagrams } from "@/content/system-deep-dives/types";
+
+type Board = keyof SystemDiagrams | "blank";
+type Skeleton = NonNullable<Parameters<typeof convertToExcalidrawElements>[0]>[number];
+type LinearPoints = Extract<Skeleton, { type: "arrow" | "line" }>["points"];
+type Point = [x: number, y: number];
+
+const WIDTH = 1040;
+const MARGIN = 44;
+const INK = "#223036";
+const MUTED = "#47565b";
+const LINE = "#829397";
+const PAPER = "#fffaf0";
+const PANEL = "#f1e6cf";
+const ACCENT = "#286663";
+const ACCENT_FILL = "#d9e9e1";
+const CAUTION_FILL = "#f4dfcd";
+
+function wrap(text: string, maxCharacters: number) {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(/\s+/)) {
+    if (line && line.length + word.length + 1 > maxCharacters) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = line ? `${line} ${word}` : word;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function rect(id: string, x: number, y: number, width: number, height: number, fill: string): Skeleton {
+  return {
+    id: `guide-${id}`, type: "rectangle", x, y, width, height,
+    strokeColor: INK, backgroundColor: fill, fillStyle: "solid", strokeWidth: 2,
+    roughness: 0, locked: true
+  };
+}
+
+function label(id: string, x: number, y: number, text: string, fontSize: number, strokeColor = INK): Skeleton {
+  return {
+    id: `guide-${id}`, type: "text", x, y, text, fontSize,
+    fontFamily: 2, strokeColor, roughness: 0, locked: true
+  };
+}
+
+function connector(id: string, path: Point[], direction: "in" | "out" | "both" | "none", strokeColor = INK, dashed = false): Skeleton {
+  const [[x, y]] = path;
+  const points: Point[] = path.map(([px, py]) => [px - x, py - y]);
+  return {
+    id: `guide-${id}`, type: "arrow", x, y,
+    points: points as LinearPoints,
+    strokeColor, strokeWidth: 2, strokeStyle: dashed ? "dashed" : "solid",
+    startArrowhead: direction === "in" || direction === "both" ? "triangle" : null,
+    endArrowhead: direction === "out" || direction === "both" ? "triangle" : null,
+    roughness: 0, locked: true
+  };
+}
+
+function frame(height: number, title: string, caption: string): Skeleton[] {
+  return [
+    rect("paper", 0, 0, WIDTH, height, PAPER),
+    label("title", MARGIN, 30, title, 30),
+    connector("header-rule", [[MARGIN, 76], [WIDTH - MARGIN, 76]], "none", LINE),
+    label("caption", MARGIN, height - 76, wrap(caption, 103).join("\n"), 17, MUTED)
+  ];
+}
+
+function architecture({ hub, description, branches, caption }: SystemDiagrams["architecture"]): Skeleton[] {
+  const nodes = frame(560, "Component map", caption);
+  const cardWidth = 294;
+  const cardGap = (WIDTH - MARGIN * 2 - cardWidth * 3) / 2;
+  const hubX = 304;
+  const hubY = 112;
+  const hubWidth = 432;
+  const hubHeight = 132;
+  const branchY = 325;
+
+  branches.forEach(({ node, relation, direction }, index) => {
+    const x = MARGIN + index * (cardWidth + cardGap);
+    const anchorX = hubX + (index + 1) * hubWidth / 4;
+    const midpoint = x + cardWidth / 2;
+    const start: Point = [anchorX, hubY + hubHeight + 6];
+    const end: Point = [midpoint, branchY - 6];
+    const path: Point[] = anchorX === midpoint ? [start, end] : [start, [anchorX, 282], [midpoint, 282], end];
+
+    nodes.push(connector(`branch-${index}-arrow`, path, direction, ACCENT));
+    nodes.push(rect(`branch-${index}-card`, x, branchY, cardWidth, 122, PANEL));
+    nodes.push(label(`branch-${index}-name`, x + 18, branchY + 16, node, 23));
+    nodes.push(label(`branch-${index}-relation`, x + 18, branchY + 56, wrap(relation, 30).join("\n"), 17, MUTED));
+  });
+
+  nodes.push(rect("hub-card", hubX, hubY, hubWidth, hubHeight, ACCENT_FILL));
+  nodes.push(label("hub-name", hubX + 20, hubY + 17, hub, 26));
+  nodes.push(label("hub-description", hubX + 20, hubY + 58, wrap(description, 44).join("\n"), 18, MUTED));
+  return nodes;
+}
+
+function sequence({ actors, messages, caption }: SystemDiagrams["sequence"]): Skeleton[] {
+  const actorY = 104;
+  const actorWidth = 214;
+  const actorHeight = 56;
+  const stepHeight = 65;
+  const firstArrowY = 226;
+  const laneBottom = firstArrowY + messages.length * stepHeight - 32;
+  const nodes = frame(laneBottom + 106, "Sequence of events", caption);
+  const halfActorWidth = actorWidth / 2;
+  const laneWidth = (WIDTH - MARGIN * 2 - actorWidth) / (actors.length - 1);
+  const laneX = (index: number) => MARGIN + halfActorWidth + index * laneWidth;
+
+  actors.forEach((actor, index) => {
+    const centerX = laneX(index);
+    const x = centerX - halfActorWidth;
+    nodes.push(rect(`actor-${index}-card`, x, actorY, actorWidth, actorHeight, ACCENT_FILL));
+    nodes.push(label(`actor-${index}-name`, x + 14, actorY + 15, actor, 20));
+    nodes.push(connector(`actor-${index}-lifeline`, [[centerX, actorY + actorHeight + 3], [centerX, laneBottom]], "none", LINE, true));
+  });
+
+  messages.forEach((message, index) => {
+    const from = actors.indexOf(message.from);
+    const to = actors.indexOf(message.to);
+    if (from < 0 || to < 0) return;
+
+    const y = firstArrowY + index * stepHeight;
+    const fromX = laneX(from);
+    const toX = laneX(to);
+    const travel = Math.sign(to - from);
+    const stroke = message.kind === "event" ? ACCENT : INK;
+    const loop = from === to;
+    const loopOffset = from === actors.length - 1 ? -98 : 98;
+    const path: Point[] = loop
+      ? [[fromX, y - 10], [fromX + loopOffset, y - 10], [fromX + loopOffset, y + 8], [fromX, y + 8]]
+      : [[fromX + travel * 6, y], [toX - travel * 6, y]];
+    const startX = loop ? Math.min(fromX, fromX + loopOffset) + 12 : Math.min(fromX, toX) + 12;
+    const lineWidth = loop ? laneWidth : Math.abs(toX - fromX);
+    const lines = wrap(`${index + 1}. ${message.label}`, Math.floor((lineWidth - 26) / 9));
+
+    nodes.push(label(`message-${index}-label`, Math.min(startX, WIDTH - MARGIN - lineWidth), y - lines.length * 23 - 5, lines.join("\n"), 16, stroke));
+    nodes.push(connector(`message-${index}-arrow`, path, "out", stroke, message.kind === "response"));
+  });
+
+  return nodes;
+}
+
+function failure({ title, trigger, branches, caption }: SystemDiagrams["failure"]): Skeleton[] {
+  const nodes = frame(548, title, caption);
+  const triggerX = 250;
+  const triggerY = 112;
+  const triggerWidth = 540;
+  const triggerHeight = 108;
+  const cardWidth = 450;
+  const branchY = 303;
+
+  branches.forEach(({ condition, result }, index) => {
+    const x = index === 0 ? MARGIN : WIDTH - MARGIN - cardWidth;
+    const anchorX = triggerX + (index + 1) * triggerWidth / 3;
+    const midpoint = x + cardWidth / 2;
+    const path: Point[] = [[anchorX, triggerY + triggerHeight + 6], [anchorX, 262], [midpoint, 262], [midpoint, branchY - 6]];
+
+    nodes.push(connector(`result-${index}-arrow`, path, "out", ACCENT));
+    nodes.push(rect(`result-${index}-card`, x, branchY, cardWidth, 134, index === 0 ? ACCENT_FILL : CAUTION_FILL));
+    nodes.push(label(`result-${index}-condition`, x + 18, branchY + 17, condition, 21));
+    nodes.push(label(`result-${index}-detail`, x + 18, branchY + 57, wrap(result, 46).join("\n"), 18, MUTED));
+  });
+
+  nodes.push(rect("trigger-card", triggerX, triggerY, triggerWidth, triggerHeight, PANEL));
+  nodes.push(label("trigger-title", triggerX + 20, triggerY + 15, "Trigger", 23));
+  nodes.push(label("trigger-detail", triggerX + 20, triggerY + 51, wrap(trigger, 53).join("\n"), 18, MUTED));
+  return nodes;
+}
+
+function stableSeed(id: string) {
+  let hash = 2166136261;
+  for (const character of id) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+  return hash >>> 1;
+}
+
+export function buildMarkupScene(diagrams: SystemDiagrams, board: Board): ReturnType<typeof convertToExcalidrawElements> {
+  const seeds = board === "architecture" ? architecture(diagrams.architecture)
+    : board === "sequence" ? sequence(diagrams.sequence)
+    : board === "failure" ? failure(diagrams.failure)
+    : [];
+
+  if (!seeds.length) return [];
+
+  return convertToExcalidrawElements(seeds, { regenerateIds: false }).map((element) => ({
+    ...element,
+    locked: true,
+    seed: stableSeed(element.id),
+    versionNonce: 0,
+    updated: 0
+  }));
+}

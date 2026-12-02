@@ -3,15 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node server.mjs --dev",
     "build": "next build",
-    "start": "next start -p $PORT",
+    "start": "node server.mjs",
     "lint": "eslint app components content lib"
   },
   "dependencies": {
+    "@excalidraw/excalidraw": "0.18.1",
+    "@google-cloud/firestore": "9.4.1",
     "next": "15.5.12",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "ws": "8.23.1"
   },
   "devDependencies": {
     "@types/node": "20.14.9",
