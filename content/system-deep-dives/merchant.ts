@@ -118,6 +118,36 @@ export const merchantDeepDives: SystemDeepDive[] = [
       "I walked through the checklist, found and saved the requested information, and compared the resulting eligibility with the status shown to the merchant. That surfaced both the discoverability and readiness gaps.",
     outcome:
       "The team introduced MB WAY and Bizum through Shopify Payments for customers in Portugal and Spain, respectively. Enhanced Bizum onboarding was still in progress during my work.",
+    scale: {
+      implemented:
+        "We reused the merchant setup flow and added Bizum-specific checks. Testing exposed a gap between when the merchant could save information and when eligibility could evaluate it.",
+      considerations: [
+        {
+          name: "Cache placement and invalidation",
+          detail: "A display cache could make repeat visits cheaper. Key it by merchant and payment method, and invalidate or refresh it after a relevant change. The saved information and fresh eligibility result would still govern readiness."
+        },
+        {
+          name: "Load balancing",
+          detail: "Setup reads could be spread across application instances if those instances share access to the relevant state. Instance selection should have no effect on whether a merchant qualifies for a payment method."
+        },
+        {
+          name: "Asynchronous reevaluation",
+          detail: "Background reevaluation could keep setup responsive during bursts of updates. If work falls behind, acknowledge the save and explain that the check is pending so merchants know whether they need to act."
+        },
+        {
+          name: "Sizing and monitoring",
+          detail: "Size setup reads and eligibility work separately. Track time from save to a visible readiness result, and compare that with the cache hit rate to see whether faster reads improve the merchant experience."
+        }
+      ]
+    },
+    reach: {
+      indicators: [
+        { value: "2", label: "buyer markets", context: "MB WAY for buyers in Portugal and Bizum for buyers in Spain, subject to Shopify Payments eligibility." },
+        { value: "Shared setup", label: "merchant onboarding", context: "Bizum’s method-specific requirements were added to the merchant settings experience already in use." }
+      ],
+      audience: "Eligible buyers gain a familiar local way to pay. The enhanced Bizum setup work brought method-specific requirements into the merchant settings journey.",
+      evidence: "Shopify’s product documentation establishes geographic availability and eligibility. Enhanced Bizum onboarding was still in progress during this work. Merchant counts, payment volumes, and conversion effects are outside the published scope."
+    },
     lesson:
       "For the next integration, I’d test discovery, saving, and status together. A valid requirement is useful only when the merchant can find it, complete it, and understand what happens next.",
     discussion: [
@@ -252,6 +282,36 @@ export const merchantDeepDives: SystemDeepDive[] = [
       "In live testing, we followed the review decision through the merchant’s view of a held order, then checked payment and fulfillment after release.",
     outcome:
       "The team implemented the review workflow and validated it end to end in live testing.",
+    scale: {
+      implemented:
+        "We reused established payment handling and kept the new work focused on applying and releasing the hold. Live testing followed the review decision through to visible order, payment, and fulfillment outcomes.",
+      considerations: [
+        {
+          name: "Cache placement and invalidation",
+          detail: "A merchant’s held-order list could use cached or indexed reads. Release and payment actions would still need authoritative state, and the display would need to refresh after a change to avoid showing an outdated hold."
+        },
+        {
+          name: "Load balancing",
+          detail: "Review requests could be distributed across application instances that read shared order and hold state. Keep instance selection separate from review policy and payment handling so the same order is treated consistently."
+        },
+        {
+          name: "Asynchronous work and isolation",
+          detail: "Separate capacity for work that follows release could keep the merchant interface responsive during traffic spikes. Bound retries and check the current payment state before acting so delayed work respects changes made in the meantime."
+        },
+        {
+          name: "Sizing and monitoring",
+          detail: "Estimate routine order traffic, held-order reads, and release bursts separately. Track both the time to reflect the release in admin and the time to reach a payment outcome."
+        }
+      ]
+    },
+    reach: {
+      indicators: [
+        { value: "2", label: "downstream workflows", context: "Payment handling and fulfillment were both checked after the merchant released the hold." },
+        { value: "End to end", label: "validation scope", context: "Live testing followed the merchant’s review decision through the held order, release, and downstream checks." }
+      ],
+      audience: "The workflow was designed for merchants who need to review selected orders while automatic capture remains available for routine transactions.",
+      evidence: "The evidence covers implementation and live validation. General availability, merchant adoption, and payment volume are outside the published scope."
+    },
     lesson:
       "I’d start with the merchant decision and trace it through each state it affects. That makes it easier to see which recovery behavior already exists and where a change actually belongs.",
     discussion: [

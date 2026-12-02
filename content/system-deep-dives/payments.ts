@@ -106,6 +106,49 @@ export const paymentDeepDives: SystemDeepDive[] = [
       "The phased rollout allowed the team to check parity for errors and retries and observe refund health as traffic moved to the shared path.",
     outcome:
       "The migrated third-party refund path reached full traffic. The common flow improved operational visibility and established patterns applicable to other payment actions.",
+    scale: {
+      implemented:
+        "I added monitoring and safeguards for peak traffic and led the phased migration. The project used Ruby on Rails and MySQL in its stack, with Kafka and Grafana. Shopify’s public payments-app contract supports idempotent requests and describes when integration partners should retry.",
+      considerations: [
+        {
+          name: "Caching provider capabilities",
+          detail: "Cache infrequently changing capability data if lookups become costly. Read the current refund outcome from an authoritative source so a stale cache cannot tell a merchant that money has moved."
+        },
+        {
+          name: "Load balancing across API instances",
+          detail: "Spread traffic across stateless request handlers. Keep operation identity and progress in durable storage so the same refund can be recognized when a later request reaches a different instance."
+        },
+        {
+          name: "Asynchronous work under peak load",
+          detail: "Isolate deferrable work from request handling. Bound the work sent to a slow provider and track time spent unresolved, since accepting a request and completing a refund are separate events."
+        },
+        {
+          name: "Sizing and monitoring",
+          detail: "Estimate new refunds, provider callbacks, and repeated attempts separately. Measure the age of outstanding refunds and the final result rate alongside API latency."
+        }
+      ]
+    },
+    reach: {
+      indicators: [
+        {
+          value: "100%",
+          label: "Eligible migration traffic",
+          context: "Full traffic for the third-party refund path included in this migration."
+        },
+        {
+          value: "Consistent retries",
+          label: "Provider parity",
+          context: "Callers using the migrated integrations received common retry and error behavior."
+        },
+        {
+          value: "Dashboards and alerts",
+          label: "Refund health",
+          context: "Operators gained visibility into failures on the refund path during rollout and operation."
+        }
+      ],
+      audience: "Merchants use the existing refund workflow with consistent error and retry behavior across the migrated providers. Operators can monitor refund health in the common flow.",
+      evidence: "The rollout percentage measures coverage of the eligible migration traffic. Merchant counts, refund volumes, and dollar amounts are outside the published scope."
+    },
     lesson:
       "For another migration, I would write down what the caller knows at each step and which boundary can establish the final financial outcome. Those answers should drive both retry tests and rollout checks.",
     discussion: [
@@ -232,6 +275,44 @@ export const paymentDeepDives: SystemDeepDive[] = [
       "I contributed to feature parity and production readiness for the initial merchant rollout. The work included provider-routing controls, rollout safeguards, and guidance for incident response.",
     outcome:
       "The work helped establish a provider-agnostic foundation for in-person payments and prepare the gateway for its initial merchant rollout.",
+    scale: {
+      implemented:
+        "I separated the Rails gateway workflows and moved provider requests into dedicated clients. I also added provider selection and rollout controls. The team worked on checkout parity and readiness for an initial merchant rollout.",
+      considerations: [
+        {
+          name: "Caching provider configuration",
+          detail: "Cache stable capability data when it helps checkout respond faster. Keep the active sale state authoritative so checkout can show the current outcome or next action."
+        },
+        {
+          name: "Load balancing gateway instances",
+          detail: "Use stateless handlers with durable sale state so another instance can continue the current attempt. Provider selection is a separate decision about where that payment is processed."
+        },
+        {
+          name: "Asynchronous work and backpressure",
+          detail: "Keep the checkout response focused on what the cashier can do now. Defer background work where possible and limit outstanding work per provider so one slow dependency does not stall unrelated sales."
+        },
+        {
+          name: "Sizing and monitoring",
+          detail: "Estimate peak checkout starts and additional calls per continued sale. Measure time to the cashier’s next action separately from provider response time and track how long in-progress payments stay unresolved."
+        }
+      ]
+    },
+    reach: {
+      indicators: [
+        {
+          value: "Start and continue",
+          label: "In-person checkout workflow",
+          context: "The gateway work covered starting an in-person card payment and continuing that sale when checkout needed another step."
+        },
+        {
+          value: "Initial rollout preparation",
+          label: "Merchant readiness",
+          context: "Feature parity work and rollout safeguards targeted the first merchant rollout and the checkout behaviors retail staff depend on."
+        }
+      ],
+      audience: "Retail staff can act on a consistent checkout result, and a shopper can complete the next step on the same sale when a provider requires it.",
+      evidence: "These indicators cover the gateway’s checkout capabilities and initial rollout preparation. Merchant adoption, payment volume, and measured checkout improvements are outside the published scope."
+    },
     lesson:
       "I would make checkout’s next-action contract a parity check for every provider. A backend change is only useful at a busy register if staff can tell what to do next.",
     discussion: [

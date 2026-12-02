@@ -31,9 +31,15 @@ export type SystemDeepDive = {
   diagrams: SystemDiagrams;
   ownership: string[];
   decisions: { title: string; choice: string; tradeoff: string }[];
+  scale: { implemented: string; considerations: { name: string; detail: string }[] };
   edgeCases: { title: string; response: string }[];
   validation: string;
   outcome: string;
+  reach: {
+    indicators: { value: string; label: string; context: string }[];
+    audience: string;
+    evidence: string;
+  };
   lesson: string;
   discussion: { question: string; cue: string }[];
 };

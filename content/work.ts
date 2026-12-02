@@ -80,6 +80,12 @@ const workItemsData: WorkItem[] = [
         href: "https://shopify.dev/docs/apps/build/payments/processing#refunds",
         kind: "Technical documentation",
         context: "The public interface a payments app uses to respond to a refund request."
+      },
+      {
+        label: "Idempotency and retries for payments apps",
+        href: "https://shopify.dev/docs/apps/build/payments/considerations#idempotency",
+        kind: "Technical documentation",
+        context: "Shopify’s public integration requirements for repeated requests."
       }
     ]
   },

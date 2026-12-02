@@ -15,6 +15,7 @@ const sections = [
   ["walkthrough", "Walkthrough"],
   ["contributions", "My contributions"],
   ["trade-offs", "Decisions and trade-offs"],
+  ["scale", "Infrastructure and scale"],
   ["failure-modes", "Failure modes"],
   ["outcome", "Validation and impact"],
   ["discussion", "Discussion"]
@@ -60,6 +61,7 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
             <dd>{project.constraint}</dd>
           </dl>
           <div className={styles.links}>
+            <a className="text-link" href="#outcome">See the impact</a>
             <Link className="text-link" href={project.projectHref}>{project.projectLabel}</Link>
             <Link className="text-link" href="/work/all">All projects</Link>
           </div>
@@ -132,6 +134,20 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
               </div>
             </section>
 
+            <section id="scale" className={`panel ${styles.panel}`} aria-labelledby="scale-title">
+              <h2 id="scale-title" className="section-title">Infrastructure and scale</h2>
+              <div className={styles.implemented}>
+                <h3>What we used</h3>
+                <p>{project.scale.implemented}</p>
+              </div>
+              <h3 className={styles.contractHeading}>Design options at scale</h3>
+              <dl className={styles.scaleChoices}>
+                {project.scale.considerations.map(({ name, detail }) => (
+                  <div key={name} className={styles.component}><dt>{name}</dt><dd>{detail}</dd></div>
+                ))}
+              </dl>
+            </section>
+
             <section id="failure-modes" className={`panel ${styles.panel}`} aria-labelledby="failure-modes-title">
               <h2 id="failure-modes-title" className="section-title">Failure modes</h2>
               <FailureDiagram diagram={project.diagrams.failure} />
@@ -147,11 +163,21 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
 
             <section id="outcome" className={`panel ${styles.panel}`} aria-labelledby="outcome-title">
               <h2 id="outcome-title" className="section-title">Validation and impact</h2>
+              <dl className={styles.impactMetrics} aria-label="Documented project scale">
+                {project.reach.indicators.map(({ value, label, context }) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd><strong className={styles.metricValue}>{value}</strong><span>{context}</span></dd>
+                  </div>
+                ))}
+              </dl>
               <dl className={styles.results}>
+                <div><dt>Who it affects</dt><dd>{project.reach.audience}</dd></div>
                 <div><dt>How we validated it</dt><dd>{project.validation}</dd></div>
                 <div><dt>What changed</dt><dd>{project.outcome}</dd></div>
                 <div><dt>What I’d revisit</dt><dd>{project.lesson}</dd></div>
               </dl>
+              <p className={styles.measurement}><strong>Measurement scope.</strong> {project.reach.evidence}</p>
             </section>
 
             <section id="discussion" className={`panel ${styles.panel}`} aria-labelledby="discussion-title">
