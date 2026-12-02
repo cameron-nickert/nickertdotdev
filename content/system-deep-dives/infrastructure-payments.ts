@@ -84,7 +84,7 @@ export const paymentInfrastructure = {
         next: "Action or outcome"
       },
       {
-        name: "Result mapping → POS",
+        name: "POS result mapping",
         detail: "Translate the processor response into what the register can show.",
         technology: "Structured HTTP response"
       }
