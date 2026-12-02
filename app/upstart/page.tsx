@@ -7,8 +7,8 @@ import WorkCard from "@/components/WorkCard";
 import { profileSummary } from "@/content/profile";
 import { getWorkBySlug } from "@/lib/work";
 import styles from "./upstart.module.css";
+import RoleBrief, { roleUrl } from "./RoleBrief";
 
-const roleUrl = "https://careers.upstart.com/jobs/senior-software-engineer-white-label-platform";
 const description = "Cameron Nickert’s portfolio for Upstart’s White Label Platform role, including reusable payment APIs, merchant onboarding, and financial workflows.";
 const portrait = {
   src: "/assets/scene-01-hero/portrait-cameron.png",
@@ -108,9 +108,10 @@ export default function UpstartPage() {
   return (
     <main id="main-content" className={`main ${styles.page}`} tabIndex={-1}>
       <div className={`container ${styles.shell}`}>
+        <RoleBrief />
         <header className={styles.cover}>
           <div className={styles.coverCopy}>
-            <p className={`eyebrow ${styles.kicker}`}>For Upstart’s White Label Platform team</p>
+            <p className={`eyebrow ${styles.kicker}`}>For Upstart’s White Label team</p>
             <h1>Make complex financial workflows feel simple.</h1>
             <p className={styles.intro}>
               I’m <strong>Cameron Nickert</strong>, a Senior Software Engineer on Shopify’s Payments Platform. I led the rollout of a unified refund API and championed the workflow that gives merchants time to review risky orders before fulfillment.
@@ -141,10 +142,10 @@ export default function UpstartPage() {
           </div>
           <div className={styles.why}>
             <p>
-              Upstart works with banks and credit unions to make borrowing simpler and more affordable. I’m drawn to the White Label team’s part in that effort, helping lenders onboard through shared capabilities while preserving what’s distinct about each borrower experience.
+              Upstart works with banks and credit unions to make borrowing simpler and more affordable. I’m drawn to the White Label team’s focus on reusable capabilities: helping each lender bring its own experience to market with less new implementation work for each partner.
             </p>
             <p>
-              In payments, I’ve had to decide what should stay common across providers and what needs to vary by payment method or market. I’d like to bring that judgment to both sides of lender onboarding, from designing the workflow to making the next step clear for the person using it.
+              In payments, I’ve had to decide what should stay common across providers and what needs to vary by payment method or market. I’d bring that judgment to shared lending workflows, partner setup, and the tools that make those experiences understandable to borrowers and operators.
             </p>
           </div>
         </section>
@@ -217,7 +218,7 @@ export default function UpstartPage() {
         <section className={styles.closing} aria-labelledby="upstart-closing">
           <div>
             <h2 id="upstart-closing">Let’s talk about the next partner.</h2>
-            <p>I’d love to hear which parts of onboarding repeat today, where lenders need room to do things differently, and what a better first launch would look like for them and their borrowers.</p>
+            <p>I’d love to hear what still requires custom work for a new lender, where shared capabilities could help, and what a successful launch should feel like for borrowers and the people operating the program.</p>
           </div>
           <nav className={styles.contact} aria-label="More about Cameron">
             <Link href="/">Full portfolio</Link>

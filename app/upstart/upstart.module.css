@@ -27,6 +27,92 @@
   padding-block: clamp(42px, 7vw, 84px) clamp(48px, 7vw, 82px);
 }
 
+.roleBrief {
+  position: relative;
+  z-index: 1;
+  margin-bottom: clamp(28px, 4vw, 48px);
+  border: 2px solid var(--edge);
+  background: var(--panel);
+  box-shadow: 4px 4px 0 var(--shadow);
+  scroll-margin-top: 100px;
+}
+
+.roleSummary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 20px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.roleSummary::-webkit-details-marker { display: none; }
+.roleSummary::marker { content: ""; }
+.roleSummary:hover { background: var(--band); }
+.page summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+.roleLabel { font: 400 2rem / 1 var(--font-display); color: var(--accent); }
+.roleSummaryCopy { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.roleSummaryCopy strong { font-size: .95rem; }
+.roleSummaryCopy > span { color: var(--color-muted); font-size: .8rem; }
+.roleExpand { font-size: 1.8rem; line-height: 1; color: var(--accent); }
+.roleBrief[open] > .roleSummary { border-bottom: 2px solid var(--edge); }
+.roleBrief[open] .roleExpand { transform: rotate(45deg); }
+.roleBody { padding: clamp(18px, 3vw, 32px); }
+.roleIntro h2 { margin: 12px 0; font: 400 clamp(2rem, 4vw, 3.4rem) / 1.05 var(--font-display); text-wrap: balance; }
+.roleIntro > p:not(.kicker),
+.roleBlock > p,
+.roleLenses p,
+.roleQuestion p { max-width: 80ch; color: var(--color-muted); line-height: 1.65; }
+.roleJumpLinks { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 18px; font-size: .85rem; }
+.roleBody a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--accent); }
+.roleBlock { margin-top: 28px; padding-top: 23px; border-top: 1px solid var(--rule); scroll-margin-top: 100px; }
+.roleSourceLabel { margin: 0 0 6px; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--accent) !important; }
+.roleBlock h3 { margin: 0 0 12px; font-size: 1.3rem; line-height: 1.3; }
+.roleBlock > p { margin-block: 0 14px; }
+.roleList { display: grid; gap: 8px; padding-left: 20px; margin: 14px 0; color: var(--color-muted); line-height: 1.6; }
+.roleList strong { color: var(--color-text); }
+.roleSmall { font-size: .83rem; line-height: 1.6; }
+.roleNote { margin-top: 18px; border-left: 3px solid var(--accent); padding: 12px 16px; background: var(--band); font-size: .9rem; }
+.roleNote p { margin: 5px 0 0; color: var(--color-muted); }
+.roleJourney { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 20px 0; padding: 0; border: 1px solid var(--rule); }
+.roleJourney li { display: grid; align-content: start; gap: 5px; padding: 16px; }
+.roleJourney li + li { border-left: 1px solid var(--rule); }
+.roleJourney li > span { font: 400 1.6rem / 1 var(--font-display); color: var(--accent); }
+.roleJourney small { color: var(--color-muted); font-size: .82rem; line-height: 1.5; }
+.roleLenses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.roleLenses h4 { margin: 0 0 8px; font-size: .95rem; line-height: 1.4; }
+.roleLenses p { margin: 0 0 10px; font-size: .88rem; }
+.roleLenses .roleConnection { border-top: 1px solid var(--rule); padding-top: 10px; font-size: .8rem; }
+.roleQuestions { border: 1px solid var(--rule); }
+.roleQuestion + .roleQuestion { border-top: 1px solid var(--rule); }
+.roleQuestion summary { position: relative; list-style: none; cursor: pointer; padding: 14px 44px 14px 16px; font-size: .92rem; }
+.roleQuestion summary::-webkit-details-marker { display: none; }
+.roleQuestion summary::marker { content: ""; }
+.roleQuestion summary::after { content: "+"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 1.3rem; }
+.roleQuestion[open] > summary::after { content: "−"; }
+.roleQuestion summary > span { display: block; margin-bottom: 4px; font-size: .67rem; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; }
+.roleQuestion summary > strong { display: block; line-height: 1.5; }
+.roleQuestion[open] { background: var(--band); }
+.roleQuestion > div { padding: 0 44px 16px 16px; }
+.roleQuestion p { margin: 0 0 8px; font-size: .9rem; }
+.roleQuestion p.roleSmall { margin-bottom: 0; font-size: .8rem; }
+.roleFootnote { margin: 22px 0 0; border-top: 1px solid var(--rule); padding-top: 14px; font-size: .75rem; color: var(--color-muted); }
+
+@media (max-width: 760px) {
+  .roleLenses { grid-template-columns: 1fr; gap: 14px; }
+  .roleJourney { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .roleJourney li:nth-child(3) { border-left: 0; }
+  .roleJourney li:nth-child(n+3) { border-top: 1px solid var(--rule); }
+}
+
+@media (max-width: 600px) {
+  .roleSummary { padding: 14px; gap: 12px; }
+  .roleSummaryCopy > span { font-size: .72rem; line-height: 1.4; }
+  .roleSummaryCopy strong { font-size: .82rem; }
+  .roleLabel { font-size: 1.7rem; }
+  .roleJourney li { padding: 12px; }
+}
+
 .cover {
   position: relative;
   display: grid;
