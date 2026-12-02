@@ -1,22 +1,10 @@
 import type { Metadata } from "next";
-import { Bangers, Rubik } from "next/font/google";
+import "./fonts.css";
 import "./globals.css";
 import "./reading-room.css";
 import "./theme.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-
-const display = Bangers({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["400"]
-});
-
-const body = Rubik({
-  subsets: ["latin"],
-  variable: "--font-body",
-  weight: ["400", "500", "600", "700"]
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://cameron.nickert.dev"),
@@ -46,7 +34,6 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${display.variable} ${body.variable}`}
       data-density="comfortable"
       data-intensity="tier-2"
       data-wacky="normal"
@@ -54,6 +41,8 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <link rel="preload" href="/fonts/bangers-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('nickert-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}` }} />
       </head>
       <body>
