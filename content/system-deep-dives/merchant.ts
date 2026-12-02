@@ -47,12 +47,30 @@ export const merchantDeepDives: SystemDeepDive[] = [
       sequence: {
         actors: ["Merchant", "Setup checklist", "Merchant settings", "Eligibility check"],
         messages: [
-          { from: "Merchant", to: "Setup checklist", label: "Open payment method setup", kind: "request" },
-          { from: "Setup checklist", to: "Merchant", label: "Show the missing requirement", kind: "response" },
-          { from: "Merchant", to: "Merchant settings", label: "Save requested business information", kind: "request" },
-          { from: "Merchant settings", to: "Merchant", label: "Confirm the information was saved", kind: "response" },
-          { from: "Merchant settings", to: "Eligibility check", label: "New information becomes available", kind: "event" },
-          { from: "Eligibility check", to: "Setup checklist", label: "Reflect the latest readiness result", kind: "event" }
+          {
+            from: "Merchant", to: "Setup checklist", label: "Open payment method setup", kind: "request",
+            narration: "The merchant starts Bizum setup to see which requirements they still need to complete."
+          },
+          {
+            from: "Setup checklist", to: "Merchant", label: "Show the missing requirement", kind: "response",
+            narration: "The checklist identifies the missing information and guides the merchant to the relevant settings."
+          },
+          {
+            from: "Merchant", to: "Merchant settings", label: "Save requested business information", kind: "request",
+            narration: "The merchant provides the required business information in the existing settings and saves it."
+          },
+          {
+            from: "Merchant settings", to: "Merchant", label: "Confirm the information was saved", kind: "response",
+            narration: "This confirmation tells the merchant the information was saved while eligibility may still be under review."
+          },
+          {
+            from: "Merchant settings", to: "Eligibility check", label: "New information becomes available", kind: "event",
+            narration: "A fresh eligibility check needs the updated information, which may become available after the save succeeds."
+          },
+          {
+            from: "Eligibility check", to: "Setup checklist", label: "Reflect the latest readiness result", kind: "event",
+            narration: "The checklist reflects the latest result so the merchant can see whether another step is needed."
+          }
         ],
         caption: "Intended setup sequence. The final two arrows show information becoming available and readiness changing at separate points in the workflow."
       },
@@ -211,12 +229,30 @@ export const merchantDeepDives: SystemDeepDive[] = [
       sequence: {
         actors: ["Merchant admin", "Review hold", "Payment handling", "Fulfillment"],
         messages: [
-          { from: "Review hold", to: "Merchant admin", label: "Show the held order", kind: "event" },
-          { from: "Merchant admin", to: "Review hold", label: "Request release after review", kind: "request" },
-          { from: "Review hold", to: "Merchant admin", label: "Show hold as released", kind: "response" },
-          { from: "Review hold", to: "Payment handling", label: "Consider current payment state", kind: "event" },
-          { from: "Review hold", to: "Fulfillment", label: "Review no longer blocks fulfillment", kind: "event" },
-          { from: "Payment handling", to: "Merchant admin", label: "Show current payment status", kind: "event" }
+          {
+            from: "Review hold", to: "Merchant admin", label: "Show the held order", kind: "event",
+            narration: "The merchant can find the held order in admin and understand why it needs review."
+          },
+          {
+            from: "Merchant admin", to: "Review hold", label: "Request release after review", kind: "request",
+            narration: "After reviewing the order, the merchant can request release if they want it to proceed."
+          },
+          {
+            from: "Review hold", to: "Merchant admin", label: "Show hold as released", kind: "response",
+            narration: "The merchant sees that the hold is cleared while payment status remains a separate result."
+          },
+          {
+            from: "Review hold", to: "Payment handling", label: "Consider current payment state", kind: "event",
+            narration: "Payment handling considers what has already happened and which capture actions the payment method supports."
+          },
+          {
+            from: "Review hold", to: "Fulfillment", label: "Review no longer blocks fulfillment", kind: "event",
+            narration: "Clearing the review hold removes that reason to wait, while other fulfillment requirements still apply."
+          },
+          {
+            from: "Payment handling", to: "Merchant admin", label: "Show current payment status", kind: "event",
+            narration: "The merchant can check payment progress alongside the hold status and see which action may still be needed."
+          }
         ],
         caption: "Illustrative release sequence. Payment handling and fulfillment are separate concerns after release, and their relative ordering can vary."
       },

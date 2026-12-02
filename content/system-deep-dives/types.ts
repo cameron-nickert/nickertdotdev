@@ -10,7 +10,7 @@ export type SystemDiagrams = {
   };
   sequence: {
     actors: [string, string, string, string];
-    messages: { from: string; to: string; label: string; kind: "request" | "response" | "event" }[];
+    messages: { from: string; to: string; label: string; kind: "request" | "response" | "event"; narration: string }[];
     caption: string;
   };
   failure: {

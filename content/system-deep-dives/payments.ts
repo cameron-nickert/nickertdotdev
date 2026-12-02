@@ -56,12 +56,30 @@ export const paymentDeepDives: SystemDeepDive[] = [
       sequence: {
         actors: ["Merchant", "Order tools", "Refund API", "Provider"],
         messages: [
-          { from: "Merchant", to: "Order tools", label: "Request an order refund", kind: "request" },
-          { from: "Order tools", to: "Refund API", label: "Start the refund operation", kind: "request" },
-          { from: "Refund API", to: "Provider", label: "Send the refund request", kind: "request" },
-          { from: "Provider", to: "Refund API", label: "Acknowledge receipt of request", kind: "response" },
-          { from: "Provider", to: "Refund API", label: "Report the financial outcome", kind: "event" },
-          { from: "Refund API", to: "Order tools", label: "Update merchant-visible refund status", kind: "event" }
+          {
+            from: "Merchant", to: "Order tools", label: "Request an order refund", kind: "request",
+            narration: "The merchant asks to return money against a payment already associated with the order."
+          },
+          {
+            from: "Order tools", to: "Refund API", label: "Start the refund operation", kind: "request",
+            narration: "The order workflow starts the refund through one entry point shared by supported integrations."
+          },
+          {
+            from: "Refund API", to: "Provider", label: "Send the refund request", kind: "request",
+            narration: "The shared workflow hands the request to the provider responsible for moving the money."
+          },
+          {
+            from: "Provider", to: "Refund API", label: "Acknowledge receipt of request", kind: "response",
+            narration: "The provider confirms receipt, leaving the refund’s financial outcome unconfirmed."
+          },
+          {
+            from: "Provider", to: "Refund API", label: "Report the financial outcome", kind: "event",
+            narration: "The provider reports the financial result, which establishes whether the refund completed."
+          },
+          {
+            from: "Refund API", to: "Order tools", label: "Update merchant-visible refund status", kind: "event",
+            narration: "The order workflow can show the merchant a status based on the reported outcome."
+          }
         ],
         caption: "Illustrative exchange. Request acknowledgment establishes receipt. The financial outcome determines which final status the merchant can see."
       },
@@ -221,16 +239,46 @@ export const paymentDeepDives: SystemDeepDive[] = [
       sequence: {
         actors: ["Cashier", "Checkout", "Gateway", "Processor"],
         messages: [
-          { from: "Cashier", to: "Checkout", label: "Start the sale", kind: "request" },
-          { from: "Checkout", to: "Gateway", label: "Start an in-person payment", kind: "request" },
-          { from: "Gateway", to: "Processor", label: "Initiate payment via provider client", kind: "request" },
-          { from: "Processor", to: "Gateway", label: "Report additional action required", kind: "response" },
-          { from: "Gateway", to: "Checkout", label: "Show the next action", kind: "response" },
-          { from: "Checkout", to: "Gateway", label: "Continue the existing payment", kind: "request" },
-          { from: "Gateway", to: "Processor", label: "Continue via provider client", kind: "request" },
-          { from: "Processor", to: "Gateway", label: "Return the payment outcome", kind: "response" },
-          { from: "Gateway", to: "Checkout", label: "Return the mapped result", kind: "response" },
-          { from: "Checkout", to: "Cashier", label: "Display the sale result", kind: "response" }
+          {
+            from: "Cashier", to: "Checkout", label: "Start the sale", kind: "request",
+            narration: "The cashier begins taking a card payment for the sale at the register."
+          },
+          {
+            from: "Checkout", to: "Gateway", label: "Start an in-person payment", kind: "request",
+            narration: "Checkout asks the gateway to begin processing the card payment for the current sale."
+          },
+          {
+            from: "Gateway", to: "Processor", label: "Initiate payment via provider client", kind: "request",
+            narration: "The gateway uses the dedicated provider client to send the initial request in the format the processor expects."
+          },
+          {
+            from: "Processor", to: "Gateway", label: "Report additional action required", kind: "response",
+            narration: "The processor signals that the current payment needs another action before it can finish."
+          },
+          {
+            from: "Gateway", to: "Checkout", label: "Show the next action", kind: "response",
+            narration: "The gateway translates the processor’s response into a next action checkout can present."
+          },
+          {
+            from: "Checkout", to: "Gateway", label: "Continue the existing payment", kind: "request",
+            narration: "Checkout asks the gateway to advance the same payment after the required action."
+          },
+          {
+            from: "Gateway", to: "Processor", label: "Continue via provider client", kind: "request",
+            narration: "The provider client sends the continuation request for the existing payment to the processor."
+          },
+          {
+            from: "Processor", to: "Gateway", label: "Return the payment outcome", kind: "response",
+            narration: "In this example, the processor returns a payment outcome after the continuation step."
+          },
+          {
+            from: "Gateway", to: "Checkout", label: "Return the mapped result", kind: "response",
+            narration: "The gateway translates the outcome into a consistent result the checkout interface can interpret."
+          },
+          {
+            from: "Checkout", to: "Cashier", label: "Display the sale result", kind: "response",
+            narration: "Checkout shows the cashier the result so they can tell whether the sale can proceed."
+          }
         ],
         caption: "Illustrative sequence for a sale that needs an additional action. The same sale stays in progress through continuation. Checkout displays the mapped result."
       },

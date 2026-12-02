@@ -5,12 +5,14 @@ import OrganizationMark from "@/components/OrganizationMark";
 import PublicProjectLinks from "@/components/PublicProjectLinks";
 import { getSystemDeepDives } from "@/lib/system-deep-dives";
 import { ArchitectureDiagram, FailureDiagram, SequenceDiagram } from "./Diagrams";
+import FlowPresentation from "./FlowPresentation";
 import styles from "./deep-dive.module.css";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
 const deepDives = getSystemDeepDives();
 const sections = [
+  ["presentation", "Flow presentation"],
   ["architecture", "Architecture"],
   ["walkthrough", "Walkthrough"],
   ["contributions", "My contributions"],
@@ -61,6 +63,7 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
             <dd>{project.constraint}</dd>
           </dl>
           <div className={styles.links}>
+            <a className="text-link" href="#presentation">Present the flow</a>
             <a className="text-link" href="#outcome">See the impact</a>
             <Link className="text-link" href={project.projectHref}>{project.projectLabel}</Link>
             <Link className="text-link" href="/work/all">All projects</Link>
@@ -76,6 +79,18 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
           </nav>
 
           <div className={styles.reading}>
+            <section id="presentation" className={`panel ${styles.panel}`} aria-labelledby="presentation-title">
+              <h2 id="presentation-title" className="section-title">Flow presentation</h2>
+              <FlowPresentation
+                title={project.title}
+                operation={project.operation.title}
+                opening={project.focus}
+                outcome={project.outcome}
+                sequence={project.diagrams.sequence}
+              />
+              <p className={styles.annotation}>{project.diagrams.sequence.caption}</p>
+            </section>
+
             <section id="architecture" className={`panel ${styles.panel}`} aria-labelledby="architecture-title">
               <h2 id="architecture-title" className="section-title">Architecture and data</h2>
               <ArchitectureDiagram diagram={project.diagrams.architecture} />
