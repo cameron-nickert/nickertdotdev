@@ -497,10 +497,20 @@
   color: var(--color-muted);
 }
 
+.roundIndex ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
 .page .roundCard {
   align-content: start;
   gap: 16px;
   min-width: 0;
+  scroll-margin-top: 94px;
 }
 
 .roundCard header :global(.work-summary) {
@@ -535,4 +545,6 @@
 
 .roundFacts dt { font-weight: 700; }
 .roundFacts dd { margin: 0; color: var(--color-muted); }
+.roundWalkthrough { border: 1px solid var(--rule); }
+.roundWalkthrough .roleList { margin-top: 0; font-size: .9rem; }
 .roundCard > .link { justify-self: start; }

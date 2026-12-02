@@ -7,7 +7,7 @@ import { getWorkBySlug } from "@/lib/work";
 import styles from "../upstart.module.css";
 import { systems } from "./systems";
 
-const description = "Four Shopify Payments systems and the design decisions behind them, by Cameron Nickert.";
+const description = "Four Shopify Payments systems, with example workflows and the design decisions behind them, by Cameron Nickert.";
 
 export const metadata: Metadata = {
   title: "For Upstart · Payments Systems",
@@ -73,16 +73,23 @@ export default function RoundOnePage() {
             <h2 id="systems-title">Selected systems</h2>
             <Link href="/work/all" className={styles.link}>Full project archive <span aria-hidden="true">↗</span></Link>
           </div>
-          <p className={styles.roundLead}>Each example starts with a real operation and shows the design choice, my contribution, and the outcome.</p>
+          <p className={styles.roundLead}>Each system shows a design choice, my contribution, and the outcome. Open a walkthrough to follow a representative operation.</p>
+          <nav className={styles.roundIndex} aria-label="Jump to a selected system">
+            <ul>
+              {projects.map((project) => (
+                <li key={project.slug}><a className={styles.link} href={`#${project.slug}`}>{project.title}</a></li>
+              ))}
+            </ul>
+          </nav>
           <div className={styles.workGrid}>
             {projects.map((project) => (
-              <article key={project.slug} className={`work-card ${styles.roundCard}`} aria-labelledby={project.slug}>
+              <article key={project.slug} id={project.slug} className={`work-card ${styles.roundCard}`} aria-labelledby={`${project.slug}-title`}>
                 <header>
                   <p className="eyebrow organization-byline">
                     <OrganizationMark organization={project.organization} />
                     <span>{project.organization} · {project.year}</span>
                   </p>
-                  <h3 className="work-title" id={project.slug}>{project.title}</h3>
+                  <h3 className="work-title" id={`${project.slug}-title`}>{project.title}</h3>
                   <p className="work-summary">{project.summary}</p>
                 </header>
                 <div className={styles.roundOperation}>
@@ -96,6 +103,15 @@ export default function RoundOnePage() {
                   <div><dt>My contribution</dt><dd>{project.contribution}</dd></div>
                   <div><dt>Outcome</dt><dd>{project.outcome}</dd></div>
                 </dl>
+                <details className={`${styles.roleQuestion} ${styles.roundWalkthrough}`}>
+                  <summary><strong>Walk through the flow</strong></summary>
+                  <div>
+                    <ol className={styles.roleList}>
+                      {project.walkthrough.map((step) => <li key={step}>{step}</li>)}
+                    </ol>
+                    <p><strong>Design takeaway.</strong> {project.takeaway}</p>
+                  </div>
+                </details>
                 <Link className={styles.link} href={project.href} aria-label={`${project.linkLabel}: ${project.title}`}>
                   {project.linkLabel} <span aria-hidden="true">↗</span>
                 </Link>
