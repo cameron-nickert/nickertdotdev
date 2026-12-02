@@ -1,31 +1,40 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { MarkupDiagrams } from "@/content/system-deep-dives/types";
 import { getMarkupGuest, type MarkupGuest } from "@/lib/markup/guest";
 import styles from "./markup.module.css";
 
-const diagramsByName = {
-  architecture: "Component map",
-  infrastructure: "Infrastructure",
-  sequence: "Sequence",
-  failure: "Failure modes",
-  blank: "Blank board"
-} satisfies Record<Board, string>;
-
 type Board = keyof MarkupDiagrams | "blank";
-type Session = { room: string; board: Board; guest: MarkupGuest };
+type Session = {
+  room: string;
+  board: Board;
+  start: Board;
+  scale: boolean;
+  guest: MarkupGuest;
+};
+
+const primaryBoards = [
+  { id: "sequence", label: "Sequence" },
+  { id: "infrastructure", label: "Architecture" }
+] as const;
+const secondaryBoards = [
+  { id: "architecture", label: "Component map" },
+  { id: "failure", label: "Failure modes" },
+  { id: "blank", label: "Blank board" }
+] as const;
+const boardIds = new Set<string>([...primaryBoards, ...secondaryBoards].map(({ id }) => id));
+const roomPattern = /^[a-f0-9]{32}$/;
 
 const Whiteboard = dynamic(() => import("../MarkupWhiteboard"), {
   ssr: false,
   loading: () => <p className={styles.loading} role="status">Loading the drawing tools…</p>
 });
 
-function urlFor(room: string, board: Board) {
-  const url = new URL(window.location.href);
-  url.hash = new URLSearchParams({ room, board }).toString();
-  return url.href;
+function parseBoard(value: string | null): Board | undefined {
+  return value && boardIds.has(value) ? value as Board : undefined;
 }
 
 function newRoom() {
@@ -33,39 +42,73 @@ function newRoom() {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export default function MarkupWorkspace({ project, diagrams }: { project: string; diagrams: MarkupDiagrams }) {
+function urlFor({ room, board, start, scale }: Session, invite = false) {
+  const url = new URL(window.location.href);
+  const params = new URLSearchParams({ room, board: invite ? start : board });
+  if (!invite && start !== board) params.set("start", start);
+  if (!invite && scale) params.set("scale", "1");
+  url.hash = params.toString();
+  return url.href;
+}
+
+export default function MarkupWorkspace({ project, href, title, diagrams }: {
+  project: string;
+  href: string;
+  title: string;
+  diagrams: MarkupDiagrams;
+}) {
   const [session, setSession] = useState<Session>();
   const [copyStatus, setCopyStatus] = useState("");
   const [showLink, setShowLink] = useState(false);
 
   useEffect(() => {
     const guest = getMarkupGuest();
+    const storageKey = `nickert-markup-room:${project}`;
+
     function readRoom() {
       const params = new URLSearchParams(window.location.hash.slice(1));
-      const requested = params.get("room") ?? "";
-      const room = /^[a-f0-9]{32}$/.test(requested) ? requested : newRoom();
-      const choice = params.get("board");
-      const board = choice && Object.hasOwn(diagramsByName, choice) ? choice as Board : "architecture";
-      const share = urlFor(room, board);
-      if (share !== window.location.href) window.history.replaceState(window.history.state, "", share);
-      setSession({ room, board, guest });
+      const explicitRoom = params.get("room") ?? "";
+      const hasInvite = roomPattern.test(explicitRoom);
+      let saved = new URLSearchParams();
+      try {
+        saved = new URLSearchParams(window.sessionStorage.getItem(storageKey) ?? "");
+      } catch {
+        // The room still works for the lifetime of the current URL.
+      }
+
+      const savedRoom = saved.get("room") ?? "";
+      const hasSavedRoom = !params.has("room") && roomPattern.test(savedRoom);
+      const room = hasInvite ? explicitRoom : hasSavedRoom ? savedRoom : newRoom();
+      const board = parseBoard(params.get("board")) ?? (hasInvite ? "architecture" : "sequence");
+      const start = parseBoard(params.get("start")) ?? (hasSavedRoom ? parseBoard(saved.get("start")) : undefined) ?? board;
+      const next = { room, board, start, scale: params.get("scale") === "1", guest };
+      const location = urlFor(next);
+      if (location !== window.location.href) window.history.replaceState(window.history.state, "", location);
+      try {
+        window.sessionStorage.setItem(storageKey, new URLSearchParams({ room, start }).toString());
+      } catch {
+        // Direct invites and board switching remain available.
+      }
+      setSession(next);
+      setCopyStatus("");
     }
+
     readRoom();
     window.addEventListener("hashchange", readRoom);
     return () => window.removeEventListener("hashchange", readRoom);
-  }, []);
+  }, [project]);
 
   function selectBoard(board: Board) {
     if (!session || session.board === board) return;
-    window.history.replaceState(window.history.state, "", urlFor(session.room, board));
-    setSession({ ...session, board });
-    setCopyStatus("");
+    const next = { ...session, board };
+    window.history.replaceState(window.history.state, "", urlFor(next));
+    setSession(next);
   }
 
   async function copyInvite() {
     if (!session) return;
     try {
-      await navigator.clipboard.writeText(urlFor(session.room, session.board));
+      await navigator.clipboard.writeText(urlFor(session, true));
       setCopyStatus("Invite link copied");
     } catch {
       setShowLink(true);
@@ -73,27 +116,48 @@ export default function MarkupWorkspace({ project, diagrams }: { project: string
     }
   }
 
-  if (!session) return <p className={styles.loading} role="status">Preparing your board…</p>;
+  let back = "#presentation";
+  if (session?.board === "infrastructure" || session?.board === "architecture") back = session.scale ? "#scale" : "#architecture";
+  if (session?.board === "failure") back = "#failure-modes";
 
   return (
     <>
-      <div className={styles.controls}>
-        <div className={styles.boardChooser} role="group" aria-label="Choose a drawing board">
-          {Object.entries(diagramsByName).map(([key, label]) => (
-            <button type="button" key={key} aria-pressed={session.board === key} onClick={() => selectBoard(key as Board)}>{label}</button>
-          ))}
+      <header className={styles.heading}>
+        <div>
+          <p className="eyebrow">Shared whiteboard</p>
+          <h1>{title}</h1>
         </div>
-        <div className={styles.invite}>
-          <span className={styles.guestChip} aria-label={`Your name is ${session.guest.name}`}><span aria-hidden="true">{session.guest.icon}</span> {session.guest.name}</span>
-          <button type="button" className={styles.share} onClick={copyInvite}>Copy invite link</button>
-        </div>
-      </div>
-      {showLink ? <input className={styles.shareInput} aria-label="Invite link" onFocus={(event) => event.target.select()} value={urlFor(session.room, session.board)} readOnly /> : null}
-      <p className={styles.hint}>
-        Anyone with the invite link can draw on this board. Pan or zoom to reach different parts of the diagram. Export drawings you want to keep.
-        <span className={styles.copyStatus} role="status">{copyStatus}</span>
-      </p>
-      <Whiteboard key={`${session.room}:${session.board}`} project={project} room={session.room} board={session.board} guest={session.guest} diagrams={diagrams} />
+        <Link className="text-link" href={`${href}${back}`}>Back to system</Link>
+      </header>
+      {session ? (
+        <>
+          <div className={styles.controls}>
+            <div className={styles.boardChooser} role="group" aria-label="Choose a drawing board">
+              {primaryBoards.map(({ id, label }) => (
+                <button type="button" key={id} aria-pressed={session.board === id} onClick={() => selectBoard(id)}>{label}</button>
+              ))}
+              <select
+                aria-label="More boards"
+                value={primaryBoards.some(({ id }) => session.board === id) ? "" : session.board}
+                onChange={(event) => {
+                  const board = parseBoard(event.target.value);
+                  if (board) selectBoard(board);
+                }}
+              >
+                <option value="" disabled>More boards</option>
+                {secondaryBoards.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </div>
+            <div className={styles.invite}><button type="button" className={styles.share} onClick={copyInvite}>Copy invite link</button></div>
+          </div>
+          {showLink ? <input className={styles.shareInput} aria-label="Invite link" onFocus={(event) => event.target.select()} value={urlFor(session, true)} readOnly /> : null}
+          <p className={styles.hint}>
+            Anyone with the invite link can draw. Export drawings you want to keep.
+            <span className={styles.copyStatus} role="status">{copyStatus}</span>
+          </p>
+          <Whiteboard key={`${session.room}:${session.board}`} project={project} room={session.room} board={session.board} guest={session.guest} diagrams={diagrams} />
+        </>
+      ) : <p className={styles.loading} role="status">Preparing your board…</p>}
     </>
   );
 }

@@ -11,7 +11,7 @@ const infrastructure: Record<string, InfrastructureMap> = { ...merchantInfrastru
 const deepDives = [...merchantDeepDives, ...paymentDeepDives].map((dive) => {
   const item = getWorkBySlug(dive.slug);
   const project = item
-    ? { title: item.title, organization: item.organization, timeframe: item.year, technologies: item.stack, links: item.links }
+    ? { title: item.title, organization: item.organization, timeframe: item.year, links: item.links }
     : projectHistory.find((entry) => entry.slug === dive.slug);
   if (!project) throw new Error(`Missing project for systems design page: ${dive.slug}`);
   const infrastructureMap = infrastructure[dive.slug];
@@ -23,7 +23,6 @@ const deepDives = [...merchantDeepDives, ...paymentDeepDives].map((dive) => {
     title: project.title,
     organization: project.organization,
     timeframe: project.timeframe,
-    technologies: project.technologies,
     references: project.links ?? [],
     href: `/work/${dive.slug}/deep-dive`,
     projectHref: item ? `/work/${dive.slug}` : `/work/all#${dive.slug}`,

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSystemDeepDives } from "@/lib/system-deep-dives";
 import MarkupWorkspace from "./MarkupWorkspace";
@@ -33,14 +32,7 @@ export default async function MarkupPage({ params }: PageProps) {
   return (
     <main id="main-content" className={`main ${styles.workspace}`} tabIndex={-1}>
       <div className={styles.shell}>
-        <header className={styles.heading}>
-          <div>
-            <p className="eyebrow">Live markup</p>
-            <h1>{project.title}</h1>
-          </div>
-          <Link className="text-link" href={project.href}>Back to deep dive</Link>
-        </header>
-        <MarkupWorkspace project={project.slug} diagrams={project.diagrams} />
+        <MarkupWorkspace project={project.slug} href={project.href} title={project.title} diagrams={project.diagrams} />
       </div>
     </main>
   );

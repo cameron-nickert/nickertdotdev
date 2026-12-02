@@ -6,9 +6,9 @@
   --flow-accent: #8c3825;
   --flow-control: #142b30;
   --flow-control-text: #fff7e5;
-  border: 2px solid var(--flow-edge);
+  container-type: inline-size;
+  border: 1px solid var(--flow-edge);
   background: var(--flow-surface);
-  box-shadow: 4px 4px 0 var(--flow-edge);
 }
 
 :global(html[data-theme="dark"]) .deck {
@@ -62,7 +62,6 @@
 }
 
 .caption {
-  min-height: 9.8rem;
   padding: clamp(12px, 2vw, 18px);
   border-inline-start: 3px solid var(--flow-accent);
   background: var(--flow-panel);
@@ -85,7 +84,7 @@
 
 .caption h3 {
   margin: 5px 0 8px;
-  font: 400 clamp(1.65rem, 4.5vw, 2.85rem) / 1.04 var(--font-display);
+  font: 400 clamp(1.5rem, 3.2vw, 2.45rem) / 1.04 var(--font-display);
   text-wrap: balance;
 }
 
@@ -103,6 +102,25 @@
 }
 
 .route + .narration { margin-top: 4px; }
+.exception {
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid var(--flow-edge);
+  font-size: .85rem;
+  line-height: 1.45;
+}
+
+.exception strong { color: var(--flow-accent); }
+.exception p { margin: 3px 0 0; }
+
+.failureLabel {
+  display: inline-block;
+  margin-inline-start: 5px;
+  color: var(--flow-accent);
+  font-size: .69rem;
+  white-space: nowrap;
+}
+
 .board {
   min-width: 0;
   container-type: inline-size;
@@ -317,7 +335,7 @@
 .controls button { min-width: 51px; }
 .controls .play { border-color: var(--flow-control); background: var(--flow-control); color: var(--flow-control-text); }
 
-.keys {
+.note {
   margin: 0;
   padding: 8px clamp(12px, 2vw, 20px);
   border-top: 1px solid var(--flow-edge);
@@ -345,10 +363,10 @@
 .dialog::backdrop { background: var(--color-paper); }
 .dialog .deck { width: min(1180px, 100%); margin-inline: auto; }
 
-@media (min-width: 880px) {
-  .dialog .card { grid-template-columns: minmax(0, 1fr) minmax(230px, 30%); }
-  .dialog .caption { grid-area: 1 / 2; align-self: start; }
-  .dialog .board { grid-area: 1 / 1; }
+@container (min-width: 740px) {
+  .card { grid-template-columns: minmax(0, 1fr) minmax(220px, 29%); }
+  .caption { grid-area: 1 / 2; align-self: start; }
+  .board { grid-area: 1 / 1; }
 }
 
 .srOnly {
@@ -361,11 +379,9 @@
 }
 
 @media (max-width: 600px) {
-  .caption { min-height: 11rem; }
   .actors li { font-size: .69rem; }
   .navigation { grid-template-columns: 1fr; }
   .controls button { flex: 1; }
-  .keys { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

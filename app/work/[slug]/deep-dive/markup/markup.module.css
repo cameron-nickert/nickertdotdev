@@ -49,7 +49,7 @@
   justify-content: space-between;
 }
 
-.boardChooser button,
+.boardChooser :is(button, select),
 .invite button {
   min-height: 40px;
   padding: 7px 12px;
@@ -68,23 +68,12 @@
   color: #142b30;
 }
 
-.boardChooser button:focus-visible,
+.boardChooser :is(button, select):focus-visible,
 .invite button:focus-visible {
   outline: 2px solid var(--markup-accent);
   outline-offset: 3px;
 }
 
-.guestChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 8px;
-  border: 1px solid var(--color-border);
-  border-radius: 3px;
-  color: var(--color-text);
-  font-size: .76rem;
-  font-weight: 650;
-}
 
 .hint,
 .loading {
@@ -116,5 +105,5 @@
   .shell { width: calc(100% - 20px); }
   .controls { align-items: start; }
   .boardChooser, .invite { gap: 6px; }
-  .boardChooser button, .invite button { padding-inline: 8px; }
+  .boardChooser :is(button, select), .invite button { padding-inline: 8px; }
 }

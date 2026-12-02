@@ -24,24 +24,12 @@ export type SystemDiagrams = {
 export type SystemDeepDive = {
   slug: string;
   focus: string;
-  constraint: string;
-  components: { name: string; responsibility: string; state: string }[];
-  interfaces: { name: string; exchange: string }[];
-  operation: { title: string; steps: { label: string; detail: string }[] };
+  contribution: string;
+  outcome: { headline: string; detail: string };
+  operation: string;
   diagrams: SystemDiagrams;
-  ownership: string[];
-  decisions: { title: string; choice: string; tradeoff: string }[];
-  scale: { implemented: string; considerations: { name: string; detail: string }[] };
-  edgeCases: { title: string; response: string }[];
-  validation: string;
-  outcome: string;
-  reach: {
-    indicators: { value: string; label: string; context: string }[];
-    audience: string;
-    evidence: string;
-  };
-  lesson: string;
-  discussion: { question: string; cue: string }[];
+  decision: { title: string; detail: string; tradeoff: string };
+  exception: { step: number; title: string; detail: string };
 };
 
 type InfrastructureStage = {

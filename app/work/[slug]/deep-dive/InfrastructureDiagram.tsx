@@ -8,41 +8,45 @@ const layerNames = {
   events: "Events and queues"
 };
 
-export default function InfrastructureDiagram({ diagram }: { diagram: InfrastructureMap }) {
-  return (
-    <figure className={styles.diagram} aria-labelledby="infrastructure-map-title">
-      <header className={styles.header}>
-        <h3 id="infrastructure-map-title">Infrastructure map</h3>
-        <ul className={styles.legend} role="list" aria-label="Infrastructure map legend">
-          <li><span aria-hidden="true" />Documented flow</li>
-          <li><span aria-hidden="true" />Design option</li>
-        </ul>
-      </header>
+type Props = {
+  diagram: InfrastructureMap;
+  showScaleOptions: boolean;
+};
 
-      <ol className={styles.flow} role="list" aria-label="Workflow and infrastructure placement">
+export default function InfrastructureDiagram({ diagram, showScaleOptions }: Props) {
+  return (
+    <figure className={styles.diagram} aria-label="System architecture">
+      <figcaption className={styles.legend}>
+        <span><i className={styles.documented} aria-hidden="true" />Documented flow</span>
+        {showScaleOptions ? <span><i className={styles.hypothetical} aria-hidden="true" />Hypothetical scale options</span> : null}
+      </figcaption>
+
+      <ol className={styles.flow} role="list" aria-label="Components and data flow">
         {diagram.stages.map((stage, index) => {
-          const layers = diagram.layers.filter((layer) => layer.stage === index);
+          const options = showScaleOptions ? diagram.layers.filter((layer) => layer.stage === index) : [];
+          const nextStage = diagram.stages[index + 1];
 
           return (
             <li key={stage.name} className={styles.stage}>
               <div className={styles.node}>
-                <span className={styles.number} aria-hidden="true">0{index + 1}</span>
-                <h4>{stage.name}</h4>
+                <strong className={styles.nodeTitle}>{stage.name}</strong>
                 <p>{stage.detail}</p>
-                {stage.technology ? <strong className={styles.technology}>{stage.technology}</strong> : null}
+                {stage.technology ? <span className={styles.technology}>{stage.technology}</span> : null}
               </div>
-              {stage.next ? (
+              {stage.next && nextStage ? (
                 <div className={styles.edge}>
-                  <span>{stage.next}<span className={styles.srOnly}> to {diagram.stages[index + 1]?.name}</span></span>
+                  <span>{stage.next}<span className={styles.srOnly}> to {nextStage.name}</span></span>
                   <span className={styles.arrow} aria-hidden="true" />
                 </div>
               ) : null}
-              {layers.length > 0 ? (
-                <ul className={styles.branches} role="list" aria-label={`Design options at ${stage.name}`}>
-                  {layers.map(({ kind, option }) => (
-                    <li key={kind} className={styles.branch}>
-                      <span>{layerNames[kind]}</span>
-                      <strong>{option.name}</strong>
+              {options.length ? (
+                <ul className={styles.branches} role="list" aria-label={`Scale options at ${stage.name}`}>
+                  {options.map(({ kind, option }) => (
+                    <li key={kind}>
+                      <details className={styles.option}>
+                        <summary>{option.name}</summary>
+                        <p>{option.detail}</p>
+                      </details>
                     </li>
                   ))}
                 </ul>
@@ -52,25 +56,20 @@ export default function InfrastructureDiagram({ diagram }: { diagram: Infrastruc
         })}
       </ol>
 
-      <div className={styles.evidence}>
-        <h4>What the evidence supports</h4>
-        <div className={styles.layers}>
-          {diagram.layers.map(({ kind, known, unknown, option }) => (
-            <div key={kind} className={styles.layer}>
-              <h5>{layerNames[kind]}</h5>
-              <dl>
-                <dt>Documented</dt>
-                <dd>{known}</dd>
-                <dt>Unknown</dt>
-                <dd>{unknown}</dd>
-                <dt>Design option</dt>
-                <dd>{option.detail}</dd>
-              </dl>
+      <details className={styles.evidence}>
+        <summary>Technology and evidence limits</summary>
+        <dl>
+          {diagram.layers.map(({ kind, known, unknown }) => (
+            <div key={kind}>
+              <dt>{layerNames[kind]}</dt>
+              <dd>
+                <p>{known}</p>
+                <p><strong>Unverified.</strong> {unknown}</p>
+              </dd>
             </div>
           ))}
-        </div>
-      </div>
-      <figcaption>Solid arrows trace the workflow at a conceptual level. Dashed branches show hypothetical placement at scale.</figcaption>
+        </dl>
+      </details>
     </figure>
   );
 }
