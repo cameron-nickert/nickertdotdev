@@ -42,6 +42,39 @@ export const paymentDeepDives: SystemDeepDive[] = [
         { label: "Report", detail: "The shared workflow gives callers consistent error and retry behavior. A caller needs to distinguish request acceptance from a completed refund." }
       ]
     },
+    diagrams: {
+      architecture: {
+        hub: "Shared refund flow",
+        description: "Coordinates a refund against an earlier payment through the common Payments API path.",
+        branches: [
+          { node: "Order tools", relation: "Request a refund and show its status", direction: "both" },
+          { node: "Provider integration", relation: "Exchange the refund request and its outcome", direction: "both" },
+          { node: "Operational monitoring", relation: "Observe refund health during migration", direction: "out" }
+        ],
+        caption: "Conceptual responsibilities. The shared flow coordinates the request, and the provider handles the movement of money."
+      },
+      sequence: {
+        actors: ["Merchant", "Order tools", "Refund API", "Provider"],
+        messages: [
+          { from: "Merchant", to: "Order tools", label: "Request an order refund", kind: "request" },
+          { from: "Order tools", to: "Refund API", label: "Start the refund operation", kind: "request" },
+          { from: "Refund API", to: "Provider", label: "Send the refund request", kind: "request" },
+          { from: "Provider", to: "Refund API", label: "Acknowledge receipt of request", kind: "response" },
+          { from: "Provider", to: "Refund API", label: "Report the financial outcome", kind: "event" },
+          { from: "Refund API", to: "Order tools", label: "Update merchant-visible refund status", kind: "event" }
+        ],
+        caption: "Illustrative exchange. Request acknowledgment establishes receipt. The financial outcome determines which final status the merchant can see."
+      },
+      failure: {
+        title: "Refund outcome after a timeout",
+        trigger: "A provider reply is missing after a refund request.",
+        branches: [
+          { condition: "Provider outcome confirmed", result: "Reflect the confirmed outcome on the existing refund." },
+          { condition: "Provider outcome still uncertain", result: "Keep the refund unresolved while establishing what happened." }
+        ],
+        caption: "Design scenario. A timeout conveys uncertainty about the exchange and leaves the movement of money unknown."
+      }
+    },
     ownership: [
       "I built foundations for the common refund flow and helped bring third-party refunds into it.",
       "I added operational monitoring and safeguards for refund health, including behavior during retries.",
@@ -130,6 +163,43 @@ export const paymentDeepDives: SystemDeepDive[] = [
         { label: "Continue the payment", detail: "If the provider requires further action, checkout can continue the same sale through the continuation workflow." },
         { label: "Map the result", detail: "Result mapping gives checkout a consistent way to understand the provider outcome." }
       ]
+    },
+    diagrams: {
+      architecture: {
+        hub: "Payment orchestration",
+        description: "Coordinates the start and continuation of an in-person payment.",
+        branches: [
+          { node: "In-person checkout", relation: "Start or continue the current sale", direction: "in" },
+          { node: "Provider clients", relation: "Exchange processor requests and responses", direction: "both" },
+          { node: "Result mapping", relation: "Translate responses into checkout actions and outcomes", direction: "out" }
+        ],
+        caption: "Conceptual responsibilities. Checkout can understand what to do next through a shared result even when provider exchanges differ."
+      },
+      sequence: {
+        actors: ["Cashier", "Checkout", "Gateway", "Processor"],
+        messages: [
+          { from: "Cashier", to: "Checkout", label: "Start the sale", kind: "request" },
+          { from: "Checkout", to: "Gateway", label: "Start an in-person payment", kind: "request" },
+          { from: "Gateway", to: "Processor", label: "Initiate payment via provider client", kind: "request" },
+          { from: "Processor", to: "Gateway", label: "Report additional action required", kind: "response" },
+          { from: "Gateway", to: "Checkout", label: "Show the next action", kind: "response" },
+          { from: "Checkout", to: "Gateway", label: "Continue the existing payment", kind: "request" },
+          { from: "Gateway", to: "Processor", label: "Continue via provider client", kind: "request" },
+          { from: "Processor", to: "Gateway", label: "Return the payment outcome", kind: "response" },
+          { from: "Gateway", to: "Checkout", label: "Return the mapped result", kind: "response" },
+          { from: "Checkout", to: "Cashier", label: "Display the sale result", kind: "response" }
+        ],
+        caption: "Illustrative sequence for a sale that needs an additional action. The same sale stays in progress through continuation. Checkout displays the mapped result."
+      },
+      failure: {
+        title: "Checkout loses the payment reply",
+        trigger: "The register is waiting for a reply about the current sale.",
+        branches: [
+          { condition: "Current sale state confirmed", result: "Show the known outcome or prompt for the required action." },
+          { condition: "Current sale state still uncertain", result: "Keep attention on the current sale while confirming the status before another charge is attempted." }
+        ],
+        caption: "Design scenario. A missing reply is a transport problem and leaves the payment state uncertain, even if the processor acted."
+      }
     },
     ownership: [
       "I contributed to separating payment creation, continuation, and result mapping into clearer workflows.",

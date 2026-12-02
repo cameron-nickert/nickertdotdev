@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import OrganizationMark from "@/components/OrganizationMark";
 import PublicProjectLinks from "@/components/PublicProjectLinks";
 import { getSystemDeepDives } from "@/lib/system-deep-dives";
+import { ArchitectureDiagram, FailureDiagram, SequenceDiagram } from "./Diagrams";
 import styles from "./deep-dive.module.css";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -75,7 +76,7 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
           <div className={styles.reading}>
             <section id="architecture" className={`panel ${styles.panel}`} aria-labelledby="architecture-title">
               <h2 id="architecture-title" className="section-title">Architecture and data</h2>
-              <p className={styles.annotation}>A conceptual map of the responsibilities and state involved in the workflow.</p>
+              <ArchitectureDiagram diagram={project.diagrams.architecture} />
               <dl className={styles.components}>
                 {project.components.map(({ name, responsibility, state }) => (
                   <div key={name} className={styles.component}>
@@ -99,6 +100,7 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
             <section id="walkthrough" className={`panel ${styles.panel}`} aria-labelledby="walkthrough-title">
               <h2 id="walkthrough-title" className="section-title">One transaction</h2>
               <p className={styles.annotation}>{project.operation.title}</p>
+              <SequenceDiagram diagram={project.diagrams.sequence} />
               <ol className={styles.flow} role="list">
                 {project.operation.steps.map(({ label, detail }, index) => (
                   <li key={label}>
@@ -132,6 +134,7 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
 
             <section id="failure-modes" className={`panel ${styles.panel}`} aria-labelledby="failure-modes-title">
               <h2 id="failure-modes-title" className="section-title">Failure modes</h2>
+              <FailureDiagram diagram={project.diagrams.failure} />
               <div className={styles.entries}>
                 {project.edgeCases.map(({ title, response }) => (
                   <div key={title}>

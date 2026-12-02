@@ -33,6 +33,39 @@ export const merchantDeepDives: SystemDeepDive[] = [
       { name: "Saved information → eligibility", exchange: "Eligibility uses the information available to the checks. An earlier result can remain visible until reevaluation uses the updated information." },
       { name: "Eligibility → setup status", exchange: "The readiness view needs to convey whether the check has completed and whether the merchant has a next action." }
     ],
+    diagrams: {
+      architecture: {
+        hub: "Method eligibility",
+        description: "Evaluates Bizum requirements with the business information available to the check.",
+        branches: [
+          { node: "Setup checklist", relation: "Receives the remaining setup requirements", direction: "out" },
+          { node: "Merchant settings", relation: "Supplies saved business information", direction: "in" },
+          { node: "Readiness display", relation: "Shows whether the merchant can proceed", direction: "out" }
+        ],
+        caption: "Conceptual view of Bizum setup responsibilities. The saved information and the result visible to the merchant can reflect different points in the workflow."
+      },
+      sequence: {
+        actors: ["Merchant", "Setup checklist", "Merchant settings", "Eligibility check"],
+        messages: [
+          { from: "Merchant", to: "Setup checklist", label: "Open payment method setup", kind: "request" },
+          { from: "Setup checklist", to: "Merchant", label: "Show the missing requirement", kind: "response" },
+          { from: "Merchant", to: "Merchant settings", label: "Save requested business information", kind: "request" },
+          { from: "Merchant settings", to: "Merchant", label: "Confirm the information was saved", kind: "response" },
+          { from: "Merchant settings", to: "Eligibility check", label: "New information becomes available", kind: "event" },
+          { from: "Eligibility check", to: "Setup checklist", label: "Reflect the latest readiness result", kind: "event" }
+        ],
+        caption: "Intended setup sequence. The final two arrows show information becoming available and readiness changing at separate points in the workflow."
+      },
+      failure: {
+        title: "When eligibility checks older information",
+        trigger: "The merchant saves a required business detail.",
+        branches: [
+          { condition: "The check sees the latest save", result: "The result can reflect the new information, including any remaining requirements." },
+          { condition: "The check still sees older information", result: "Setup may still look incomplete even though the merchant saved what was requested." }
+        ],
+        caption: "The stale result was observed in testing. An important design question is how to distinguish this wait from a requirement the merchant still needs to complete."
+      }
+    },
     operation: {
       title: "Completing a Bizum setup requirement",
       steps: [
@@ -134,6 +167,39 @@ export const merchantDeepDives: SystemDeepDive[] = [
       { name: "Merchant → release", exchange: "The merchant acts on the review hold. The result of that action describes the hold state." },
       { name: "Release → payment and fulfillment", exchange: "Payment handling considers the method and its current payment state. Fulfillment evaluates whether anything still blocks the order." }
     ],
+    diagrams: {
+      architecture: {
+        hub: "Order review hold",
+        description: "Records whether review is still blocking the order and gives the merchant a way to release it.",
+        branches: [
+          { node: "Merchant admin", relation: "Shows the hold and accepts release", direction: "both" },
+          { node: "Payment handling", relation: "Considers the hold alongside payment state", direction: "out" },
+          { node: "Fulfillment", relation: "Considers whether review still blocks shipping", direction: "out" }
+        ],
+        caption: "Conceptual responsibilities for an order selected for review. The hold, payment, and fulfillment states answer different questions."
+      },
+      sequence: {
+        actors: ["Merchant admin", "Review hold", "Payment handling", "Fulfillment"],
+        messages: [
+          { from: "Review hold", to: "Merchant admin", label: "Show the held order", kind: "event" },
+          { from: "Merchant admin", to: "Review hold", label: "Request release after review", kind: "request" },
+          { from: "Review hold", to: "Merchant admin", label: "Show hold as released", kind: "response" },
+          { from: "Review hold", to: "Payment handling", label: "Consider current payment state", kind: "event" },
+          { from: "Review hold", to: "Fulfillment", label: "Review no longer blocks fulfillment", kind: "event" },
+          { from: "Payment handling", to: "Merchant admin", label: "Show current payment status", kind: "event" }
+        ],
+        caption: "Illustrative release sequence. Payment handling and fulfillment are separate concerns after release, and their relative ordering can vary."
+      },
+      failure: {
+        title: "When a release is processed again",
+        trigger: "Release-related work is retried after a payment may have advanced.",
+        branches: [
+          { condition: "Payment already reached an outcome", result: "Respect that outcome and avoid repeating work solely because release was retried." },
+          { condition: "Payment still needs handling", result: "Use the current payment state and method capabilities to decide what can proceed." }
+        ],
+        caption: "A scenario for reasoning about retries. The merchant can see a released hold while the payment still has a separate status."
+      }
+    },
     operation: {
       title: "Reviewing and releasing a flagged order",
       steps: [

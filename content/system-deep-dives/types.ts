@@ -1,3 +1,26 @@
+type DiagramConnection = { node: string; relation: string; direction: "in" | "out" | "both" };
+type DiagramBranch = { condition: string; result: string };
+
+export type SystemDiagrams = {
+  architecture: {
+    hub: string;
+    description: string;
+    branches: [DiagramConnection, DiagramConnection, DiagramConnection];
+    caption: string;
+  };
+  sequence: {
+    actors: [string, string, string, string];
+    messages: { from: string; to: string; label: string; kind: "request" | "response" | "event" }[];
+    caption: string;
+  };
+  failure: {
+    title: string;
+    trigger: string;
+    branches: [DiagramBranch, DiagramBranch];
+    caption: string;
+  };
+};
+
 export type SystemDeepDive = {
   slug: string;
   focus: string;
@@ -5,6 +28,7 @@ export type SystemDeepDive = {
   components: { name: string; responsibility: string; state: string }[];
   interfaces: { name: string; exchange: string }[];
   operation: { title: string; steps: { label: string; detail: string }[] };
+  diagrams: SystemDiagrams;
   ownership: string[];
   decisions: { title: string; choice: string; tradeoff: string }[];
   edgeCases: { title: string; response: string }[];
