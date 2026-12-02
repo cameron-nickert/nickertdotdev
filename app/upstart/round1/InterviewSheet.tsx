@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { merchantCues } from "@/content/system-deep-dives/interview-merchant";
 import { paymentCues } from "@/content/system-deep-dives/interview-payments";
+import { interviewReflections } from "@/content/system-deep-dives/interview-reflections";
 import { getSystemDeepDives } from "@/lib/system-deep-dives";
 import styles from "./interview-sheet.module.css";
 
@@ -34,7 +35,7 @@ const stories = choices.map((choice) => {
   const cue = cues[choice.slug];
   if (!project || !cue) throw new Error(`Missing interview story: ${choice.slug}`);
 
-  return { ...choice, project, cue, id: `interview-${choice.slug}` };
+  return { ...choice, project, cue, reflection: interviewReflections[choice.slug], id: `interview-${choice.slug}` };
 });
 
 const runtimeLabels = {
@@ -49,6 +50,8 @@ export default function InterviewSheet() {
       <header className={styles.header}>
         <h1 id="interview-sheet-title">Interview cheat sheet</h1>
         <nav className={styles.links} aria-label="Upstart interview resources">
+          <a href="#refund-walkthrough">Refund walkthrough <span aria-hidden="true">↓</span></a>
+          <a href="#values">Core values <span aria-hidden="true">↓</span></a>
           <a href="#opening">Intro and pacing <span aria-hidden="true">↓</span></a>
           <a href="#ask">Questions to ask <span aria-hidden="true">↓</span></a>
           <Link href="/upstart">Upstart portfolio <span aria-hidden="true">↗</span></Link>
@@ -73,7 +76,7 @@ export default function InterviewSheet() {
       </nav>
 
       <div className={styles.stories}>
-        {stories.map(({ id, project, cue }) => (
+        {stories.map(({ id, project, cue, reflection }) => (
           <article key={id} id={id} tabIndex={-1} className={styles.story} aria-labelledby={`${id}-title`}>
             <header className={styles.storyHeader}>
               <h2 id={`${id}-title`}>{project.title}</h2>
@@ -107,6 +110,15 @@ export default function InterviewSheet() {
               <div className={styles.scope}><dt>Evidence scope</dt><dd>{cue.limit}</dd></div>
             </dl>
 
+            <details className={styles.runtime}>
+              <summary>Data model, alternatives and hindsight</summary>
+              <dl>
+                <div><dt>Data model</dt><dd>{reflection.model}</dd></div>
+                <div><dt>Alternative and cost</dt><dd>{reflection.alternative}</dd></div>
+                <div><dt>What became clear</dt><dd>{reflection.learned}</dd></div>
+                <div><dt>What I’d change today</dt><dd>{reflection.improve}</dd></div>
+              </dl>
+            </details>
             <details className={styles.runtime}>
               <summary>Runtime and trade-offs</summary>
               <h3>Runtime</h3>

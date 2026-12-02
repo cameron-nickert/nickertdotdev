@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import InterviewSheet from "./InterviewSheet";
+import RefundWalkthrough from "./RefundWalkthrough";
+import ValuesNotes from "./ValuesNotes";
 import { RoleQuestions } from "../RoleBrief";
 import notes from "./round-one.module.css";
 import Link from "next/link";
@@ -35,6 +37,8 @@ export default function RoundOnePage() {
     <main id="main-content" className={`main ${styles.page}`} tabIndex={-1}>
       <div className={`container ${styles.shell} ${notes.shell}`}>
         <InterviewSheet />
+        <RefundWalkthrough />
+        <ValuesNotes />
 
         <section id="opening" className={notes.block} aria-labelledby="opening-title">
           <div className={notes.sectionHead}><h2 id="opening-title">Opening and walkthrough</h2><a href="#tldr">Choose a system ↑</a></div>

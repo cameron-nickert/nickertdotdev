@@ -52,3 +52,5 @@ The architecture view and drawing room share a logical graph for each project. T
 ## Round 1 interview sheet
 
 Round 1 opens with project selection and speaking notes at #tldr. Each project’s notes use the public case study, and detailed diagrams can return to the selected notes when opened from this sheet.
+
+The flagship refund walkthrough follows the interview rubric. The project cards carry shorter design reflections, and the values section points to specific decisions from the same four systems.
