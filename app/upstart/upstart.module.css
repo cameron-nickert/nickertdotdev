@@ -406,3 +406,49 @@
   .feature :global(.case-node-core) { width: 99px; }
   .feature :global(.case-connector) { margin-inline: 5px; }
 }
+
+.roundLead {
+  max-width: 66ch;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.page .roundCard {
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.roundCard header :global(.work-summary) {
+  margin-top: 8px;
+}
+
+.roundOperation {
+  padding: .7rem 0;
+  border-block: 1px solid var(--rule);
+}
+
+.roundOperation h4 {
+  margin: 0 0 .5rem;
+  font-size: .95rem;
+  line-height: 1.4;
+}
+
+.roundOperation :global(.tag) {
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 3px 7px;
+  font-size: .69rem;
+  letter-spacing: .04em;
+}
+
+.roundFacts {
+  display: grid;
+  gap: .65rem;
+  margin: 0;
+  font-size: .92rem;
+}
+
+.roundFacts dt { font-weight: 700; }
+.roundFacts dd { margin: 0; color: var(--color-muted); }
+.roundCard > .link { justify-self: start; }

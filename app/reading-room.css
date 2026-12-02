@@ -25,6 +25,7 @@ html, body { overflow-x: clip; }
 .work-all-page .lead, .work-detail-page .lead { font-size: 16px; line-height: 1.75; max-width: 64ch; }
 .work-all-page .work-all-year-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
 .work-all-page .project-history-tile, .work-all-page .project-history-tile[data-side] { width: 100%; margin: 0; transform: none; }
+.work-all-page .project-history-tile { scroll-margin-top: 95px; }
 .work-all-page .project-history-tile .section-title { font-size: 30px; line-height: 1.12; margin: 14px 0 20px; }
 .work-all-page .project-history-tile .body-copy { font-size: 14px; line-height: 1.75; }
 .archive-public-references { margin-top: 1rem; padding-top: .65rem; border-top: 1px solid var(--color-border); }

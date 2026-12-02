@@ -163,6 +163,7 @@ export default function AllProjectsPage() {
                 {group.projects.map((project, index) => (
                   <article
                     key={project.slug}
+                    id={project.slug}
                     className="panel angled-panel project-history-tile"
                     data-side={index % 2 === 0 ? "left" : "right"}
                   >
