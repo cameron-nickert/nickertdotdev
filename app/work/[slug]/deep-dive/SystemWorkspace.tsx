@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type KeyboardEvent } from "react";
-import type { InfrastructureMap, SystemDeepDive } from "@/content/system-deep-dives/types";
+import type { ImplementationMap, InfrastructureMap, SystemDeepDive } from "@/content/system-deep-dives/types";
 import FlowPresentation from "./FlowPresentation";
 import InfrastructureDiagram from "./InfrastructureDiagram";
 import styles from "./deep-dive.module.css";
@@ -14,6 +14,7 @@ type Props = Pick<SystemDeepDive, "operation" | "decision" | "exception"> & {
   href: string;
   sequence: SystemDeepDive["diagrams"]["sequence"];
   infrastructure: InfrastructureMap;
+  implementation: ImplementationMap;
 };
 
 const sequenceView: Selection = { view: "sequence", scale: false, failure: false };
@@ -30,7 +31,7 @@ function readSelection(hash: string): Selection {
   return hash === "#failure-modes" ? { ...sequenceView, failure: true } : sequenceView;
 }
 
-export default function SystemWorkspace({ title, href, operation, sequence, infrastructure, decision, exception }: Props) {
+export default function SystemWorkspace({ title, href, operation, sequence, infrastructure, implementation, decision, exception }: Props) {
   const [selection, setSelection] = useState(sequenceView);
   const [failureVisits, setFailureVisits] = useState(0);
   const { view, scale, failure } = selection;
@@ -75,8 +76,8 @@ export default function SystemWorkspace({ title, href, operation, sequence, infr
     event.currentTarget.querySelector<HTMLButtonElement>(`#system-tab-${target}`)?.focus();
   }
 
-  const board = view === "sequence" ? "sequence" : "infrastructure";
-  const markup = `${href}/markup#board=${board}${scale ? "&scale=1" : ""}`;
+  const board = view === "sequence" ? "sequence" : scale ? "infrastructure" : "implementation";
+  const markup = `${href}/markup#board=${board}`;
 
   return (
     <>
@@ -123,7 +124,7 @@ export default function SystemWorkspace({ title, href, operation, sequence, infr
           ) : null}
         </div>
         <div id="system-panel-architecture" role="tabpanel" aria-labelledby="system-tab-architecture" hidden={view !== "architecture"}>
-          {view === "architecture" ? <InfrastructureDiagram diagram={infrastructure} showScaleOptions={scale} /> : null}
+          {view === "architecture" ? <InfrastructureDiagram diagram={infrastructure} implementation={implementation} showScaleOptions={scale} /> : null}
         </div>
       </section>
       <section id="trade-offs" className={`panel ${styles.decision}`} aria-labelledby="decision-title">

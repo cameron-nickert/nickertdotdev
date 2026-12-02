@@ -1,5 +1,5 @@
 import { convertToExcalidrawElements } from "@excalidraw/excalidraw";
-import type { InfrastructureMap, MarkupDiagrams, SystemDiagrams } from "@/content/system-deep-dives/types";
+import type { ImplementationMap, InfrastructureMap, MarkupDiagrams, SystemDiagrams } from "@/content/system-deep-dives/types";
 
 type Board = keyof MarkupDiagrams | "blank";
 type Skeleton = NonNullable<Parameters<typeof convertToExcalidrawElements>[0]>[number];
@@ -172,7 +172,7 @@ function failure({ title, trigger, branches, caption }: SystemDiagrams["failure"
   return nodes;
 }
 
-function infrastructure({ stages, layers }: InfrastructureMap): Skeleton[] {
+function infrastructureWorkflow(stages: InfrastructureMap["stages"]) {
   const cardWidth = 202;
   const gap = (WIDTH - 2 * MARGIN - 4 * cardWidth) / 3;
   const cardX = (column: number) => MARGIN + column * (cardWidth + gap);
@@ -188,31 +188,7 @@ function infrastructure({ stages, layers }: InfrastructureMap): Skeleton[] {
     47 + title.length * 22 + detail.length * 19 + technology.length * 18
   ));
   const stageBottom = stageY + stageHeight;
-  const optionY = stageBottom + 113;
-  const optionCards = [...layers].sort((a, b) => a.stage - b.stage).map(({ kind, stage, option }) => ({
-    kind, stage, title: wrap(option.name, 20), detail: wrap(option.detail, 25)
-  }));
-  const optionHeight = Math.max(...optionCards.map(({ title, detail }) =>
-    48 + title.length * 22 + detail.length * 19
-  ));
-  const evidenceY = optionY + optionHeight + 36;
-  const evidence = layers
-    .filter(({ kind }) => kind === "data" || kind === "events")
-    .map(({ kind, known }) => ({ kind, lines: wrap(known, 54) }));
-  const notesHeight = Math.max(...evidence.map(({ lines }) => lines.length)) * 19;
-  const nodes = frame(
-    evidenceY + notesHeight + 100,
-    "Infrastructure map",
-    "Dashed branches are proposals. Cache vendors, physical sharding, broker routing and fleet layout are unverified here."
-  );
-  const layerNames = {
-    traffic: "TRAFFIC AND SERVERS",
-    cache: "CACHING",
-    data: "DATA AND SHARDING",
-    events: "EVENTS AND QUEUES"
-  };
-
-  nodes.push(label("legends", MARGIN, 92, "DOCUMENTED WORKFLOW   /   SOLID ARROWS       •       DESIGN OPTIONS   /   DASHED BRANCHES", 15, MUTED));
+  const nodes: Skeleton[] = [];
 
   stageCards.forEach(({ title, detail, technology, next }, index) => {
     const x = cardX(index);
@@ -230,6 +206,39 @@ function infrastructure({ stages, layers }: InfrastructureMap): Skeleton[] {
       nodes.push(label(`stage-${index}-edge`, x + cardWidth - 20, stageBottom + 12, wrap(next, 15).join("\n"), 13, MUTED));
     }
   });
+
+  return { nodes, cardX, centerX, cardWidth, gap, stageBottom };
+}
+
+function infrastructure({ stages, layers }: InfrastructureMap): Skeleton[] {
+  const workflow = infrastructureWorkflow(stages);
+  const { cardX, centerX, cardWidth, stageBottom } = workflow;
+  const optionY = stageBottom + 113;
+  const optionCards = [...layers].sort((a, b) => a.stage - b.stage).map(({ kind, stage, option }) => ({
+    kind, stage, title: wrap(option.name, 20), detail: wrap(option.detail, 25)
+  }));
+  const optionHeight = Math.max(...optionCards.map(({ title, detail }) =>
+    48 + title.length * 22 + detail.length * 19
+  ));
+  const evidenceY = optionY + optionHeight + 36;
+  const evidence = layers
+    .flatMap(({ kind, known }) => known ? [{ kind, lines: wrap(known, 54) }] : []);
+  const notesHeight = Math.max(0, ...evidence.map(({ lines }) => lines.length)) * 19;
+  const nodes = frame(
+    evidenceY + notesHeight + 100,
+    "Infrastructure map",
+    "Dashed branches are design options. Open Architecture in this room for the documented implementation and evidence limits."
+  );
+  const layerNames = {
+    traffic: "TRAFFIC AND SERVERS",
+    cache: "CACHING",
+    data: "DATA AND SHARDING",
+    events: "EVENTS AND QUEUES"
+  };
+
+  nodes.push(label("legends", MARGIN, 92, "DOCUMENTED WORKFLOW   /   SOLID ARROWS       •       DESIGN OPTIONS   /   DASHED BRANCHES", 15, MUTED));
+
+  nodes.push(...workflow.nodes);
 
   optionCards.forEach(({ kind, stage, title, detail }, index) => {
     const x = cardX(index);
@@ -251,6 +260,68 @@ function infrastructure({ stages, layers }: InfrastructureMap): Skeleton[] {
   return nodes;
 }
 
+function documentedImplementation(diagram: InfrastructureMap, implementation: ImplementationMap): Skeleton[] {
+  const workflow = infrastructureWorkflow(diagram.stages);
+  const { centerX, cardWidth, gap, stageBottom } = workflow;
+  const boundaries = [...implementation.boundaries].sort((a, b) => a.stage - b.stage).map((boundary) => ({
+    stage: boundary.stage,
+    title: wrap(boundary.title, 19),
+    detail: wrap(boundary.detail, 24),
+    technology: boundary.technology ? wrap(boundary.technology, 23) : []
+  }));
+  const boundaryY = stageBottom + 98;
+  const boundaryHeight = Math.max(...boundaries.map(({ title, detail, technology }) =>
+    43 + title.length * 22 + detail.length * 19 + technology.length * 18
+  ));
+  const boundaryStart = (WIDTH - boundaries.length * cardWidth - (boundaries.length - 1) * gap) / 2;
+  const decisionY = boundaryY + boundaryHeight + 66;
+  const decisionGap = 22;
+  const decisionWidth = (WIDTH - 2 * MARGIN - decisionGap) / 2;
+  const decisions = implementation.decisions.map(({ title, detail }) => ({
+    title: wrap(title, 37),
+    detail: wrap(detail, 50)
+  }));
+  const decisionHeight = Math.max(...decisions.map(({ title, detail }) => 29 + title.length * 23 + detail.length * 20));
+  const scopeY = decisionY + decisionHeight + 20;
+  const scope = wrap(implementation.platformScope, 103);
+  const limits = wrap(implementation.limits, 103);
+  const nodes = frame(
+    scopeY + scope.length * 21 + 54 + limits.length * 21,
+    "Documented implementation",
+    implementation.limits
+  );
+
+  nodes.push(label("legends", MARGIN, 92, "SOLID ARROWS  /  WORKFLOW      •      LINKED NOTES  /  DOCUMENTED IMPLEMENTATION", 15, MUTED));
+  nodes.push(...workflow.nodes);
+
+  boundaries.forEach(({ stage, title, detail, technology }, index) => {
+    const x = boundaryStart + index * (cardWidth + gap);
+    const detailY = boundaryY + 29 + title.length * 22;
+    nodes.push(connector(`boundary-${index}-path`, [
+      [centerX(stage), stageBottom + 6],
+      [centerX(stage), boundaryY - 35],
+      [x + cardWidth / 2, boundaryY - 6]
+    ], "none", ACCENT));
+    nodes.push(rect(`boundary-${index}-card`, x, boundaryY, cardWidth, boundaryHeight, PANEL));
+    nodes.push(label(`boundary-${index}-type`, x + 13, boundaryY + 9, `STEP ${stage + 1} DETAIL`, 12, ACCENT));
+    nodes.push(label(`boundary-${index}-title`, x + 13, boundaryY + 25, title.join("\n"), 18));
+    nodes.push(label(`boundary-${index}-detail`, x + 13, detailY, detail.join("\n"), 15, MUTED));
+    if (technology.length) {
+      nodes.push(label(`boundary-${index}-tech`, x + 13, detailY + detail.length * 19 + 5, technology.join("\n"), 14, ACCENT));
+    }
+  });
+
+  nodes.push(label("decisions-label", MARGIN, decisionY - 32, "IMPLEMENTATION CHOICES", 16, ACCENT));
+  decisions.forEach(({ title, detail }, index) => {
+    const x = MARGIN + index * (decisionWidth + decisionGap);
+    nodes.push(rect(`decision-${index}-card`, x, decisionY, decisionWidth, decisionHeight, ACCENT_FILL));
+    nodes.push(label(`decision-${index}-title`, x + 14, decisionY + 9, title.join("\n"), 18));
+    nodes.push(label(`decision-${index}-detail`, x + 14, decisionY + 14 + title.length * 23, detail.join("\n"), 15, MUTED));
+  });
+  nodes.push(label("platform-scope", MARGIN, scopeY, scope.join("\n"), 15, MUTED));
+  return nodes;
+}
+
 function stableSeed(id: string) {
   let hash = 2166136261;
   for (const character of id) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
@@ -259,6 +330,7 @@ function stableSeed(id: string) {
 
 export function buildMarkupScene(diagrams: MarkupDiagrams, board: Board): ReturnType<typeof convertToExcalidrawElements> {
   const seeds = board === "architecture" ? architecture(diagrams.architecture)
+    : board === "implementation" ? documentedImplementation(diagrams.infrastructure, diagrams.implementation)
     : board === "infrastructure" ? infrastructure(diagrams.infrastructure)
     : board === "sequence" ? sequence(diagrams.sequence)
     : board === "failure" ? failure(diagrams.failure)

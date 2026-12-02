@@ -42,8 +42,7 @@ type InfrastructureStage = {
 type InfrastructureLayer = {
   kind: "traffic" | "cache" | "data" | "events";
   stage: 0 | 1 | 2 | 3;
-  known: string;
-  unknown: string;
+  known?: string;
   option: { name: string; detail: string };
 };
 
@@ -52,4 +51,14 @@ export type InfrastructureMap = {
   layers: [InfrastructureLayer, InfrastructureLayer, InfrastructureLayer, InfrastructureLayer];
 };
 
-export type MarkupDiagrams = SystemDiagrams & { infrastructure: InfrastructureMap };
+export type ImplementationMap = {
+  boundaries: { stage: 0 | 1 | 2 | 3; title: string; detail: string; technology?: string }[];
+  decisions: { title: string; detail: string }[];
+  platformScope: string;
+  limits: string;
+};
+
+export type MarkupDiagrams = SystemDiagrams & {
+  infrastructure: InfrastructureMap;
+  implementation: ImplementationMap;
+};

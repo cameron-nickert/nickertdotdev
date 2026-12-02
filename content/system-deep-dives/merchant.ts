@@ -77,8 +77,8 @@ export const merchantDeepDives: SystemDeepDive[] = [
     focus: "Merchants needed to review flagged orders while routine orders kept their automatic payment capture.",
     contribution: "I championed the workflow and integrated merchant-defined review decisions into payment and order handling, including hold and release.",
     outcome: {
-      headline: "Review workflow live-validated",
-      detail: "The team implemented the workflow and live-tested held orders through release, payment, and fulfillment. Broader rollout and adoption remain unverified."
+      headline: "Review workflow tested end to end",
+      detail: "The team implemented the workflow and followed held orders through release, payment, and fulfillment in live test mode. Broader rollout and adoption remain unverified."
     },
     operation: "Reviewing and releasing a flagged order",
     diagrams: {

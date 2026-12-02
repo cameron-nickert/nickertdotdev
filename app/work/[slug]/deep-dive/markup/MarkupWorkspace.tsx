@@ -12,15 +12,15 @@ type Session = {
   room: string;
   board: Board;
   start: Board;
-  scale: boolean;
   guest: MarkupGuest;
 };
 
 const primaryBoards = [
   { id: "sequence", label: "Sequence" },
-  { id: "infrastructure", label: "Architecture" }
+  { id: "implementation", label: "Architecture" }
 ] as const;
 const secondaryBoards = [
+  { id: "infrastructure", label: "Scale options" },
   { id: "architecture", label: "Component map" },
   { id: "failure", label: "Failure modes" },
   { id: "blank", label: "Blank board" }
@@ -42,11 +42,10 @@ function newRoom() {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-function urlFor({ room, board, start, scale }: Session, invite = false) {
+function urlFor({ room, board, start }: Session, invite = false) {
   const url = new URL(window.location.href);
   const params = new URLSearchParams({ room, board: invite ? start : board });
   if (!invite && start !== board) params.set("start", start);
-  if (!invite && scale) params.set("scale", "1");
   url.hash = params.toString();
   return url.href;
 }
@@ -81,7 +80,7 @@ export default function MarkupWorkspace({ project, href, title, diagrams }: {
       const room = hasInvite ? explicitRoom : hasSavedRoom ? savedRoom : newRoom();
       const board = parseBoard(params.get("board")) ?? (hasInvite ? "architecture" : "sequence");
       const start = parseBoard(params.get("start")) ?? (hasSavedRoom ? parseBoard(saved.get("start")) : undefined) ?? board;
-      const next = { room, board, start, scale: params.get("scale") === "1", guest };
+      const next = { room, board, start, guest };
       const location = urlFor(next);
       if (location !== window.location.href) window.history.replaceState(window.history.state, "", location);
       try {
@@ -117,7 +116,8 @@ export default function MarkupWorkspace({ project, href, title, diagrams }: {
   }
 
   let back = "#presentation";
-  if (session?.board === "infrastructure" || session?.board === "architecture") back = session.scale ? "#scale" : "#architecture";
+  if (session?.board === "implementation" || session?.board === "architecture") back = "#architecture";
+  if (session?.board === "infrastructure") back = "#scale";
   if (session?.board === "failure") back = "#failure-modes";
 
   return (

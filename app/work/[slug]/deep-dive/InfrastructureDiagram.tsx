@@ -1,19 +1,13 @@
-import type { InfrastructureMap } from "@/content/system-deep-dives/types";
+import type { ImplementationMap, InfrastructureMap } from "@/content/system-deep-dives/types";
 import styles from "./infrastructure-diagram.module.css";
-
-const layerNames = {
-  traffic: "Traffic and servers",
-  cache: "Caching",
-  data: "Databases and sharding",
-  events: "Events and queues"
-};
 
 type Props = {
   diagram: InfrastructureMap;
+  implementation: ImplementationMap;
   showScaleOptions: boolean;
 };
 
-export default function InfrastructureDiagram({ diagram, showScaleOptions }: Props) {
+export default function InfrastructureDiagram({ diagram, implementation, showScaleOptions }: Props) {
   return (
     <figure className={styles.diagram} aria-label="System architecture">
       <figcaption className={styles.legend}>
@@ -21,8 +15,9 @@ export default function InfrastructureDiagram({ diagram, showScaleOptions }: Pro
         {showScaleOptions ? <span><i className={styles.hypothetical} aria-hidden="true" />Hypothetical scale options</span> : null}
       </figcaption>
 
-      <ol className={styles.flow} role="list" aria-label="Components and data flow">
+      <ol className={styles.flow} data-options={showScaleOptions} role="list" aria-label="Components and data flow">
         {diagram.stages.map((stage, index) => {
+          const boundaries = implementation.boundaries.filter((boundary) => boundary.stage === index);
           const options = showScaleOptions ? diagram.layers.filter((layer) => layer.stage === index) : [];
           const nextStage = diagram.stages[index + 1];
 
@@ -32,13 +27,22 @@ export default function InfrastructureDiagram({ diagram, showScaleOptions }: Pro
                 <strong className={styles.nodeTitle}>{stage.name}</strong>
                 <p>{stage.detail}</p>
                 {stage.technology ? <span className={styles.technology}>{stage.technology}</span> : null}
+                {boundaries.length ? (
+                  <ul className={styles.boundaries} role="list" aria-label={`Implementation at ${stage.name}`}>
+                    {boundaries.map(({ title, technology, detail }) => (
+                      <li key={title}>
+                        <details className={styles.boundary}>
+                          <summary>
+                            {title}
+                            {technology && technology !== stage.technology ? <span className={styles.boundaryTechnology}>{technology}</span> : null}
+                          </summary>
+                          <p>{detail}</p>
+                        </details>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
-              {stage.next && nextStage ? (
-                <div className={styles.edge}>
-                  <span>{stage.next}<span className={styles.srOnly}> to {nextStage.name}</span></span>
-                  <span className={styles.arrow} aria-hidden="true" />
-                </div>
-              ) : null}
               {options.length ? (
                 <ul className={styles.branches} role="list" aria-label={`Scale options at ${stage.name}`}>
                   {options.map(({ kind, option }) => (
@@ -51,25 +55,38 @@ export default function InfrastructureDiagram({ diagram, showScaleOptions }: Pro
                   ))}
                 </ul>
               ) : null}
+              {stage.next && nextStage ? (
+                <div className={styles.edge}>
+                  <span>{stage.next}<span className={styles.srOnly}> to {nextStage.name}</span></span>
+                  <span className={styles.arrow} aria-hidden="true" />
+                </div>
+              ) : null}
             </li>
           );
         })}
       </ol>
 
-      <details className={styles.evidence}>
-        <summary>Technology and evidence limits</summary>
-        <dl>
-          {diagram.layers.map(({ kind, known, unknown }) => (
-            <div key={kind}>
-              <dt>{layerNames[kind]}</dt>
-              <dd>
-                <p>{known}</p>
-                <p><strong>Unverified.</strong> {unknown}</p>
-              </dd>
+      <div className={styles.implementation}>
+        <h3>Implementation choices</h3>
+        <dl className={styles.choices}>
+          {implementation.decisions.map(({ title, detail }) => (
+            <div key={title}>
+              <dt>{title}</dt>
+              <dd>{detail}</dd>
             </div>
           ))}
         </dl>
-      </details>
+        <dl className={styles.scope}>
+          <div>
+            <dt>Platform scope</dt>
+            <dd>{implementation.platformScope}</dd>
+          </div>
+          <div>
+            <dt>Evidence limits</dt>
+            <dd>{implementation.limits}</dd>
+          </div>
+        </dl>
+      </div>
     </figure>
   );
 }

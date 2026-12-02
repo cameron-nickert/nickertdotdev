@@ -36,3 +36,7 @@ Project data lives under `content/system-deep-dives/`. The infrastructure sectio
 ## Compact systems deep dives
 
 Merchant and payments content, the architecture view, and the shared page integration have separate owners. The system panel links to the selected diagram in a shared room. Preserve legacy section hashes, board IDs, and locked guide coordinates.
+
+## Documented implementation maps
+
+Implementation notes under `content/system-deep-dives/` use public-level descriptions grounded in the project briefs. The Architecture tab and its documented whiteboard share those notes. Scale options remain hypothetical. Legacy infrastructure boards retain their board ID and guide coordinates.

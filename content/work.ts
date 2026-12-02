@@ -66,7 +66,7 @@ const workItemsData: WorkItem[] = [
       { label: "Operational visibility", value: "Improved dashboards + alerts", context: "refund health" },
       { label: "Migration risk", value: "Reduced via staged rollout", context: "full-traffic launch" }
     ],
-    stack: ["Ruby on Rails", "MySQL", "Kafka", "Grafana", "SQL"],
+    stack: ["Ruby on Rails", "Active Record", "Kafka", "Grafana", "SQL"],
     tags: ["Payments", "Refunds", "Platform"],
     links: [
       {
@@ -174,7 +174,7 @@ const workItemsData: WorkItem[] = [
     approach: [
       "I championed the workflow and integrated merchant-defined review decisions into payment and order handling.",
       "I implemented parts of the hold and release behavior, accounting for differences in payment capture and keeping the review decision consistent when lifecycle events were retried.",
-      "I contributed to order visibility, review controls, settings, and notifications in the merchant admin. I also took part in live testing of the end-to-end workflow."
+      "I contributed to order visibility, review controls, settings, and notifications in the merchant admin. I also helped validate the end-to-end workflow in live test mode."
     ],
     sections: [
       {
@@ -187,12 +187,12 @@ const workItemsData: WorkItem[] = [
       {
         title: "Make the next action clear",
         paragraphs: [
-          "A hold only helps if a merchant can find the order, understand why it is waiting, and see what they can do next. That was the purpose of the order visibility and review controls I contributed to. In live testing, we followed an order from the review decision through the merchant’s view of the hold, then checked payment and fulfillment after release."
+          "A hold only helps if a merchant can find the order, understand why it is waiting, and see what they can do next. That was the purpose of the order visibility and review controls I contributed to. In live test mode, we followed an order from the review decision through the merchant’s view of the hold, then checked payment and fulfillment after release."
         ]
       }
     ],
     impact: [
-      { label: "Team delivery", value: "Implemented the review workflow and validated it end to end in live testing." }
+      { label: "Team delivery", value: "Implemented the review workflow and validated it end to end in live test mode." }
     ],
     takeaway:
       "Start with the merchant decision, then trace it through each system it changes. Reusing established payment behavior reduced the number of custom recovery paths to maintain and test.",
