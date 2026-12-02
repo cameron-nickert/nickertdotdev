@@ -1,7 +1,7 @@
 import { convertToExcalidrawElements } from "@excalidraw/excalidraw";
-import type { SystemDiagrams } from "@/content/system-deep-dives/types";
+import type { InfrastructureMap, MarkupDiagrams, SystemDiagrams } from "@/content/system-deep-dives/types";
 
-type Board = keyof SystemDiagrams | "blank";
+type Board = keyof MarkupDiagrams | "blank";
 type Skeleton = NonNullable<Parameters<typeof convertToExcalidrawElements>[0]>[number];
 type LinearPoints = Extract<Skeleton, { type: "arrow" | "line" }>["points"];
 type Point = [x: number, y: number];
@@ -172,14 +172,94 @@ function failure({ title, trigger, branches, caption }: SystemDiagrams["failure"
   return nodes;
 }
 
+function infrastructure({ stages, layers }: InfrastructureMap): Skeleton[] {
+  const cardWidth = 202;
+  const gap = (WIDTH - 2 * MARGIN - 4 * cardWidth) / 3;
+  const cardX = (column: number) => MARGIN + column * (cardWidth + gap);
+  const centerX = (column: number) => cardX(column) + cardWidth / 2;
+  const stageY = 124;
+  const stageCards = stages.map(({ name, detail, technology, next }) => ({
+    title: wrap(name, 20),
+    detail: wrap(detail, 25),
+    technology: technology ? wrap(technology, 24) : [],
+    next
+  }));
+  const stageHeight = Math.max(...stageCards.map(({ title, detail, technology }) =>
+    47 + title.length * 22 + detail.length * 19 + technology.length * 18
+  ));
+  const stageBottom = stageY + stageHeight;
+  const optionY = stageBottom + 113;
+  const optionCards = [...layers].sort((a, b) => a.stage - b.stage).map(({ kind, stage, option }) => ({
+    kind, stage, title: wrap(option.name, 20), detail: wrap(option.detail, 25)
+  }));
+  const optionHeight = Math.max(...optionCards.map(({ title, detail }) =>
+    48 + title.length * 22 + detail.length * 19
+  ));
+  const evidenceY = optionY + optionHeight + 36;
+  const evidence = layers
+    .filter(({ kind }) => kind === "data" || kind === "events")
+    .map(({ kind, known }) => ({ kind, lines: wrap(known, 54) }));
+  const notesHeight = Math.max(...evidence.map(({ lines }) => lines.length)) * 19;
+  const nodes = frame(
+    evidenceY + notesHeight + 100,
+    "Infrastructure map",
+    "Dashed branches are proposals. Cache vendors, physical sharding, broker routing and fleet layout are unverified here."
+  );
+  const layerNames = {
+    traffic: "TRAFFIC AND SERVERS",
+    cache: "CACHING",
+    data: "DATA AND SHARDING",
+    events: "EVENTS AND QUEUES"
+  };
+
+  nodes.push(label("legends", MARGIN, 92, "DOCUMENTED WORKFLOW   /   SOLID ARROWS       •       DESIGN OPTIONS   /   DASHED BRANCHES", 15, MUTED));
+
+  stageCards.forEach(({ title, detail, technology, next }, index) => {
+    const x = cardX(index);
+    const detailY = stageY + 33 + title.length * 22;
+    nodes.push(rect(`stage-${index}-card`, x, stageY, cardWidth, stageHeight, ACCENT_FILL));
+    nodes.push(label(`stage-${index}-number`, x + 13, stageY + 9, `STEP ${index + 1}`, 13, ACCENT));
+    nodes.push(label(`stage-${index}-title`, x + 13, stageY + 28, title.join("\n"), 18));
+    nodes.push(label(`stage-${index}-detail`, x + 13, detailY, detail.join("\n"), 15, MUTED));
+    if (technology.length) {
+      nodes.push(label(`stage-${index}-tech`, x + 13, detailY + detail.length * 19 + 6, technology.join("\n"), 14, ACCENT));
+    }
+    if (next) {
+      const arrowY = stageY + stageHeight / 2;
+      nodes.push(connector(`stage-${index}-arrow`, [[x + cardWidth + 4, arrowY], [cardX(index + 1) - 5, arrowY]], "out", ACCENT));
+      nodes.push(label(`stage-${index}-edge`, x + cardWidth - 20, stageBottom + 12, wrap(next, 15).join("\n"), 13, MUTED));
+    }
+  });
+
+  optionCards.forEach(({ kind, stage, title, detail }, index) => {
+    const x = cardX(index);
+    const stageCenter = centerX(stage);
+    const optionCenter = centerX(index);
+    const bendY = optionY - 65;
+    nodes.push(connector(`option-${kind}-path`, [[stageCenter, stageBottom + 6], [stageCenter, bendY], [optionCenter, optionY - 6]], "out", MUTED, true));
+    nodes.push(rect(`option-${kind}-card`, x, optionY, cardWidth, optionHeight, CAUTION_FILL));
+    nodes.push(label(`option-${kind}-type`, x + 13, optionY + 9, layerNames[kind], 12, MUTED));
+    nodes.push(label(`option-${kind}-title`, x + 13, optionY + 30, title.join("\n"), 18));
+    nodes.push(label(`option-${kind}-detail`, x + 13, optionY + 37 + title.length * 22, detail.join("\n"), 15, MUTED));
+  });
+
+  evidence.forEach(({ kind, lines }, index) => {
+    const x = MARGIN + index * (WIDTH / 2 - 8);
+    nodes.push(label(`evidence-${kind}-label`, x, evidenceY, `DOCUMENTED  ·  ${layerNames[kind]}`, 14, ACCENT));
+    nodes.push(label(`evidence-${kind}-note`, x, evidenceY + 22, lines.join("\n"), 15, MUTED));
+  });
+  return nodes;
+}
+
 function stableSeed(id: string) {
   let hash = 2166136261;
   for (const character of id) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
   return hash >>> 1;
 }
 
-export function buildMarkupScene(diagrams: SystemDiagrams, board: Board): ReturnType<typeof convertToExcalidrawElements> {
+export function buildMarkupScene(diagrams: MarkupDiagrams, board: Board): ReturnType<typeof convertToExcalidrawElements> {
   const seeds = board === "architecture" ? architecture(diagrams.architecture)
+    : board === "infrastructure" ? infrastructure(diagrams.infrastructure)
     : board === "sequence" ? sequence(diagrams.sequence)
     : board === "failure" ? failure(diagrams.failure)
     : [];

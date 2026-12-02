@@ -28,3 +28,7 @@
 
 ## D03 coordination
 - Moving user-provided scene assets into `public/assets/scene-01-hero/` and `public/assets/scene-02-who-i-am/` to replace placeholders.
+
+## Systems design infrastructure maps
+
+Project data lives under `content/system-deep-dives/`. The infrastructure section and live markup board share that data. Keep the documented workflow, evidence gaps, and hypothetical scale options explicit when updating either rendering.

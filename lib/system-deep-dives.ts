@@ -1,7 +1,12 @@
 import { projectHistory } from "@/content/project-history";
+import { merchantInfrastructure } from "@/content/system-deep-dives/infrastructure-merchant";
+import { paymentInfrastructure } from "@/content/system-deep-dives/infrastructure-payments";
+import type { InfrastructureMap } from "@/content/system-deep-dives/types";
 import { merchantDeepDives } from "@/content/system-deep-dives/merchant";
 import { paymentDeepDives } from "@/content/system-deep-dives/payments";
 import { getWorkBySlug } from "@/lib/work";
+
+const infrastructure: Record<string, InfrastructureMap> = { ...merchantInfrastructure, ...paymentInfrastructure };
 
 const deepDives = [...merchantDeepDives, ...paymentDeepDives].map((dive) => {
   const item = getWorkBySlug(dive.slug);
@@ -9,9 +14,12 @@ const deepDives = [...merchantDeepDives, ...paymentDeepDives].map((dive) => {
     ? { title: item.title, organization: item.organization, timeframe: item.year, technologies: item.stack, links: item.links }
     : projectHistory.find((entry) => entry.slug === dive.slug);
   if (!project) throw new Error(`Missing project for systems design page: ${dive.slug}`);
+  const infrastructureMap = infrastructure[dive.slug];
+  if (!infrastructureMap) throw new Error(`Missing infrastructure for systems design page: ${dive.slug}`);
 
   return {
     ...dive,
+    diagrams: { ...dive.diagrams, infrastructure: infrastructureMap },
     title: project.title,
     organization: project.organization,
     timeframe: project.timeframe,

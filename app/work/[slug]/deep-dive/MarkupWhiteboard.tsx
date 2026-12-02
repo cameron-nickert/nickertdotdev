@@ -5,11 +5,11 @@ import { CaptureUpdateAction, Excalidraw, serializeAsJSON } from "@excalidraw/ex
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { AppState, ExcalidrawImperativeAPI, ExcalidrawProps } from "@excalidraw/excalidraw/types";
 import "@excalidraw/excalidraw/index.css";
-import type { SystemDiagrams } from "@/content/system-deep-dives/types";
+import type { MarkupDiagrams } from "@/content/system-deep-dives/types";
 import { buildMarkupScene } from "@/lib/markup/seed";
 import styles from "./markup-whiteboard.module.css";
 
-type Board = "architecture" | "sequence" | "failure" | "blank";
+type Board = keyof MarkupDiagrams | "blank";
 type Guest = { name: string; icon: string; color: string };
 type Person = Guest & { id: string; board: Board };
 type Status = "connecting" | "online" | "reconnecting" | "offline";
@@ -23,7 +23,7 @@ type Props = {
   room: string;
   board: Board;
   guest: Guest;
-  diagrams: SystemDiagrams;
+  diagrams: MarkupDiagrams;
 };
 
 const supportedTypes = new Set([

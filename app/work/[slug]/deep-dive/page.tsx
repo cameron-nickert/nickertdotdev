@@ -6,6 +6,7 @@ import PublicProjectLinks from "@/components/PublicProjectLinks";
 import { getSystemDeepDives } from "@/lib/system-deep-dives";
 import { ArchitectureDiagram, FailureDiagram, SequenceDiagram } from "./Diagrams";
 import FlowPresentation from "./FlowPresentation";
+import InfrastructureDiagram from "./InfrastructureDiagram";
 import styles from "./deep-dive.module.css";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -65,6 +66,7 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
           <div className={styles.links}>
             <Link className="text-link" href={`${project.href}/markup`}>Open live markup</Link>
             <a className="text-link" href="#presentation">Present the flow</a>
+            <a className="text-link" href="#scale">Infrastructure diagram</a>
             <a className="text-link" href="#outcome">See the impact</a>
             <Link className="text-link" href={project.projectHref}>{project.projectLabel}</Link>
             <Link className="text-link" href="/work/all">All projects</Link>
@@ -154,16 +156,20 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
 
             <section id="scale" className={`panel ${styles.panel}`} aria-labelledby="scale-title">
               <h2 id="scale-title" className="section-title">Infrastructure and scale</h2>
+              <Link className="text-link" href={`${project.href}/markup#board=infrastructure`}>Open infrastructure whiteboard</Link>
+              <InfrastructureDiagram diagram={project.diagrams.infrastructure} />
               <div className={styles.implemented}>
                 <h3>What we used</h3>
                 <p>{project.scale.implemented}</p>
               </div>
-              <h3 className={styles.contractHeading}>Design options at scale</h3>
-              <dl className={styles.scaleChoices}>
-                {project.scale.considerations.map(({ name, detail }) => (
-                  <div key={name} className={styles.component}><dt>{name}</dt><dd>{detail}</dd></div>
-                ))}
-              </dl>
+              <details className={`${styles.discussion} ${styles.contractHeading}`}>
+                <summary>More scaling considerations</summary>
+                <dl className={styles.scaleChoices}>
+                  {project.scale.considerations.map(({ name, detail }) => (
+                    <div key={name} className={styles.component}><dt>{name}</dt><dd>{detail}</dd></div>
+                  ))}
+                </dl>
+              </details>
             </section>
 
             <section id="failure-modes" className={`panel ${styles.panel}`} aria-labelledby="failure-modes-title">

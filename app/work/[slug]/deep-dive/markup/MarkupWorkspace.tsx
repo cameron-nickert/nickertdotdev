@@ -2,17 +2,19 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import type { SystemDiagrams } from "@/content/system-deep-dives/types";
+import type { MarkupDiagrams } from "@/content/system-deep-dives/types";
 import { getMarkupGuest, type MarkupGuest } from "@/lib/markup/guest";
 import styles from "./markup.module.css";
 
 const diagramsByName = {
   architecture: "Component map",
+  infrastructure: "Infrastructure",
   sequence: "Sequence",
   failure: "Failure modes",
   blank: "Blank board"
-} as const;
-type Board = keyof typeof diagramsByName;
+} satisfies Record<Board, string>;
+
+type Board = keyof MarkupDiagrams | "blank";
 type Session = { room: string; board: Board; guest: MarkupGuest };
 
 const Whiteboard = dynamic(() => import("../MarkupWhiteboard"), {
@@ -31,7 +33,7 @@ function newRoom() {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export default function MarkupWorkspace({ project, diagrams }: { project: string; diagrams: SystemDiagrams }) {
+export default function MarkupWorkspace({ project, diagrams }: { project: string; diagrams: MarkupDiagrams }) {
   const [session, setSession] = useState<Session>();
   const [copyStatus, setCopyStatus] = useState("");
   const [showLink, setShowLink] = useState(false);

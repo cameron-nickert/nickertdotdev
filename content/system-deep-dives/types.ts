@@ -43,3 +43,25 @@ export type SystemDeepDive = {
   lesson: string;
   discussion: { question: string; cue: string }[];
 };
+
+type InfrastructureStage = {
+  name: string;
+  detail: string;
+  technology?: string;
+  next?: string;
+};
+
+type InfrastructureLayer = {
+  kind: "traffic" | "cache" | "data" | "events";
+  stage: 0 | 1 | 2 | 3;
+  known: string;
+  unknown: string;
+  option: { name: string; detail: string };
+};
+
+export type InfrastructureMap = {
+  stages: [InfrastructureStage, InfrastructureStage, InfrastructureStage, InfrastructureStage];
+  layers: [InfrastructureLayer, InfrastructureLayer, InfrastructureLayer, InfrastructureLayer];
+};
+
+export type MarkupDiagrams = SystemDiagrams & { infrastructure: InfrastructureMap };
