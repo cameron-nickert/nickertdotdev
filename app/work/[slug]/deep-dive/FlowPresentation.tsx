@@ -24,14 +24,9 @@ export default function FlowPresentation({ title, operation, opening, outcome, s
   const expandButton = useRef<HTMLButtonElement>(null);
 
   const end = sequence.messages.length + 1;
-  const total = end + 1;
   const message = sequence.messages[slide - 1];
-  const startLane = message ? sequence.actors.indexOf(message.from) : 0;
-  const endLane = message ? sequence.actors.indexOf(message.to) : 0;
-  const wirePosition = {
-    "--track-start": `${((Math.min(startLane, endLane) + .5) / sequence.actors.length) * 100}%`,
-    "--track-width": `${(Math.abs(endLane - startLane) / sequence.actors.length) * 100}%`
-  } as CSSProperties;
+  const laneWidth = 100 / sequence.actors.length;
+  const diagramLayout = { "--lane-width": `${laneWidth}%` } as CSSProperties;
 
   useEffect(() => {
     if (!playing) return;
@@ -69,7 +64,7 @@ export default function FlowPresentation({ title, operation, opening, outcome, s
   }
 
   function handleKeys(event: KeyboardEvent) {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.target instanceof HTMLSelectElement || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const targets: Record<string, number> = { ArrowLeft: slide - 1, ArrowRight: slide + 1, Home: 0, End: end };
     if (!Object.hasOwn(targets, event.key)) return;
     event.preventDefault();
@@ -105,43 +100,17 @@ export default function FlowPresentation({ title, operation, opening, outcome, s
           )}
         </div>
 
-        <div className={styles.card}>
-          <div className={styles.caption} aria-live="polite" aria-atomic="true">
-            <p className={styles.kicker}>{message ? messageKinds[message.kind] : slide === 0 ? "Workflow overview" : "Outcome"}</p>
-            <h3>{message?.label ?? (slide === 0 ? operation : "What changed")}</h3>
-            {message ? <p className={styles.route}>{message.from} <span aria-hidden="true">→</span><span className={styles.srOnly}> to </span> {message.to}</p> : null}
-            <p className={styles.narration}>{message?.narration ?? (slide === 0 ? opening : outcome)}</p>
-          </div>
-
-          <div className={styles.board} aria-hidden="true">
-            <ol className={styles.actors}>
-              {sequence.actors.map((actor) => {
-                const part = actor === message?.from ? "sender" : actor === message?.to ? "receiver" : undefined;
-                return (
-                  <li key={actor} data-part={part}>
-                    <span className={styles.actorName}>{actor}</span>
-                    {part ? <span className={styles.actorRole}>{part === "sender" ? "From" : "To"}</span> : null}
-                  </li>
-                );
-              })}
-            </ol>
-            <div className={styles.track}>
-              {message ? (
-                <div key={slide} className={styles.wire} data-kind={message.kind} data-direction={startLane < endLane ? "right" : "left"} style={wirePosition}>
-                  <span className={styles.signal} />
-                </div>
-              ) : null}
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.footer}>
-          <div className={styles.progress}>
-            <span className={styles.count}>Slide {slide + 1} of {total}</span>
-            <div className={styles.segments} aria-hidden="true">
-              {Array.from({ length: total }, (_, index) => <span key={index} data-reached={index <= slide} data-current={index === slide} />)}
-            </div>
-          </div>
+        <div className={styles.navigation}>
+          <label className={styles.jump}>
+            <span>Jump to</span>
+            <select value={slide} onChange={(event) => goTo(Number(event.target.value))}>
+              <option value={0}>Overview</option>
+              {sequence.messages.map(({ label }, index) => (
+                <option key={index} value={index + 1}>{index + 1}. {label}</option>
+              ))}
+              <option value={end}>Outcome</option>
+            </select>
+          </label>
           <div className={styles.controls} aria-label="Presentation controls" role="group">
             <button type="button" onClick={() => goTo(slide - 1)} disabled={slide === 0}>Back</button>
             <button type="button" className={styles.play} onClick={togglePlayback}>
@@ -149,8 +118,58 @@ export default function FlowPresentation({ title, operation, opening, outcome, s
             </button>
             <button type="button" onClick={() => goTo(slide + 1)} disabled={slide === end}>Next</button>
           </div>
-          <p className={styles.keys}>Use the left and right arrow keys to change slides.</p>
         </div>
+
+        <div className={styles.card}>
+          <div className={styles.caption} aria-live="polite" aria-atomic="true">
+            <p className={styles.kicker}>{message ? `Step ${slide} of ${sequence.messages.length} · ${messageKinds[message.kind]}` : slide === 0 ? "Workflow overview" : "Outcome"}</p>
+            <h3>{message?.label ?? (slide === 0 ? operation : "What changed")}</h3>
+            {message ? <p className={styles.route}>{message.from} <span aria-hidden="true">→</span><span className={styles.srOnly}> to </span> {message.to}</p> : null}
+            <p className={styles.narration}>{message?.narration ?? (slide === 0 ? opening : outcome)}</p>
+          </div>
+
+          <div className={styles.board} style={diagramLayout}>
+            <ul className={styles.actors} aria-label="Participants">
+              {sequence.actors.map((actor) => {
+                const part = actor === message?.from ? "sender" : actor === message?.to ? "receiver" : undefined;
+                return <li key={actor} data-part={part}>{actor}</li>;
+              })}
+            </ul>
+            <ol className={styles.tracks} aria-label="Sequence steps" role="list">
+              {sequence.messages.map(({ from, to, label, kind }, index) => {
+                const start = sequence.actors.indexOf(from);
+                const finish = sequence.actors.indexOf(to);
+                const selected = slide === index + 1;
+                const wirePosition = {
+                  "--track-start": `${(Math.min(start, finish) + .5) * laneWidth}%`,
+                  "--track-width": `${Math.abs(finish - start) * laneWidth}%`
+                } as CSSProperties;
+
+                return (
+                  <li key={index} className={styles.track} data-kind={kind} data-direction={start < finish ? "right" : "left"} style={wirePosition}>
+                    <button type="button" aria-current={selected ? "step" : undefined} onClick={() => goTo(index + 1)}>
+                      <span className={styles.trackLabel}>
+                        <span className={styles.stepNumber} aria-hidden="true">{index + 1}</span>
+                        {label}
+                        <span className={styles.srOnly}>. {messageKinds[kind]} from {from} to {to}.</span>
+                      </span>
+                      <span className={styles.wire} aria-hidden="true">
+                        {selected ? <span className={styles.signal} /> : null}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+            <ul className={styles.legend} aria-label="Sequence legend">
+              {Object.entries(messageKinds).map(([kind, label]) => (
+                <li key={kind} data-kind={kind}><span aria-hidden="true" />{label}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <p className={styles.keys}>Use ← and → to step through the flow.</p>
       </div>
     );
   }
