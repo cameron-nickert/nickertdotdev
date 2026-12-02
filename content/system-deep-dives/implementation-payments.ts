@@ -36,8 +36,30 @@ export const paymentImplementations = {
         detail: "A fast callback could let the order workflow and a background job both count the same refund. I scoped the completion check to the migrated transaction. This kept payment processing coupled to order accounting, but made the result independent of callback timing."
       }
     ],
-    platformScope: "Rails jobs retry eligible refunds and complete outstanding order adjustments. Kafka is part of the surrounding order-update infrastructure.",
-    limits: "The migration covered eligible third-party refunds. Retries reuse an individual refund’s identity. A fresh submission can represent another legitimate partial refund. The project materials establish relational storage. The database engine and physical shard layout remain unverified."
+    runtime: [
+      {
+        title: "Incoming traffic and rollout",
+        detail: "The rollout selects the application handler for an eligible refund. The load balancer that delivered the request and its replica and shard placement are unverified.",
+        status: "unverified"
+      },
+      {
+        title: "Refund records and retries",
+        detail: "Rails saves each refund against its charge in a relational database before sending it. After a missed acknowledgment, a retry job reads the record and resends the same refund ID.",
+        status: "documented"
+      },
+      {
+        title: "External payments app",
+        detail: "Shopify sends the app an HTTP request. A 201 response acknowledges receipt. The app reports success or rejection through GraphQL, which can reach Shopify before the HTTP response.",
+        status: "documented"
+      },
+      {
+        title: "Order accounting",
+        detail: "A background job reads the durable transaction to see which adjustment is still owed. The accounting update commits in SQL.",
+        status: "documented"
+      }
+    ],
+    platformScope: "Kafka is part of the surrounding order-update infrastructure. A Rails job handles the financial adjustment.",
+    limits: "The refund service reads durable payment and order records to determine what is refundable. Project-specific cache placement, load-balancer configuration, replica counts and the physical database layout are unverified."
   },
   "shopify-payments-card-present-gateway": {
     boundaries: [
@@ -75,7 +97,29 @@ export const paymentImplementations = {
         detail: "I split those workflows and gave them a common result mapper. Each path needed its own tests, but both could tell the register what to do through the same contract. Replaying a start during a PIN prompt could return the recorded prompt without another authorization."
       }
     ],
-    platformScope: "The charge and its outcome live in relational storage. Checkout can finish the order asynchronously after the gateway returns its result.",
-    limits: "A register timeout leaves the processor’s outcome uncertain. Replaying a recorded result can recover the cashier’s next step. Verifying a missing outcome requires processor evidence. The public account does not establish database engine, shard placement, or fleet topology."
+    runtime: [
+      {
+        title: "Gateway deployment",
+        detail: "The gateway uses Rails for the POS request boundary. The feature-specific ingress, worker placement and replica count are unverified.",
+        status: "documented"
+      },
+      {
+        title: "Durable charge",
+        detail: "Relational records store the selected processor, outstanding buyer action and payment outcome. After PIN entry, the gateway reloads that charge to continue the sale.",
+        status: "documented"
+      },
+      {
+        title: "Short-lived card session",
+        detail: "The surrounding card-handling flow has short-lived session state. The relational charge carries the payment lifecycle across requests. The exact cache placement is outside this account.",
+        status: "platform"
+      },
+      {
+        title: "External processor",
+        detail: "A provider client sends the authorization request. The processor can approve, decline or ask for another interaction. The gateway returns the next action to POS while checkout tracks order completion separately.",
+        status: "documented"
+      }
+    ],
+    platformScope: "The reader handles card entry, the processor decides authorization, and checkout tracks the order using the payment reference.",
+    limits: "A register timeout can leave the processor’s decision unknown. If the charge has no recorded result, confirming an approval requires processor evidence. The database engine and physical shard placement are unverified."
   }
 } satisfies Record<string, ImplementationMap>;

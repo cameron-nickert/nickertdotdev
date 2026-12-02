@@ -7,7 +7,7 @@ export const paymentDeepDives: SystemDeepDive[] = [
     contribution: "I built the shared refund foundation, added retry monitoring, and led the phased migration.",
     outcome: {
       headline: "Migrated 100% of eligible third-party refund traffic",
-      detail: "Merchants kept their existing refund workflow and got consistent error and retry behavior across migrated providers."
+      detail: "At the end of the rollout, every new third-party refund eligible for migration used the shared path. Refunds already in progress kept their original handler through completion."
     },
     operation: "Refunding a third-party payment",
     diagrams: {
@@ -26,27 +26,27 @@ export const paymentDeepDives: SystemDeepDive[] = [
         messages: [
           {
             from: "Merchant", to: "Order tools", label: "Request an order refund", kind: "request",
-            narration: "The refund starts against the original payment."
+            narration: "The merchant chooses an amount to return against the original payment. Earlier partial refunds can limit the remaining balance."
           },
           {
             from: "Order tools", to: "Refund API", label: "Start the refund operation", kind: "request",
-            narration: "The order workflow calls the shared Payments API entry point."
+            narration: "The order workflow selects the handler for this refund. The shared API checks the remaining balance and records the attempt before contacting the payments app."
           },
           {
             from: "Refund API", to: "Provider", label: "Send the refund request", kind: "request",
-            narration: "The provider receives the request and handles the movement of money."
+            narration: "The payments app receives the amount and refund ID over HTTP. A delivery retry carries the same ID so the app can recognize the request."
           },
           {
             from: "Provider", to: "Refund API", label: "Acknowledge receipt of request", kind: "response",
-            narration: "Acknowledgment confirms receipt. The financial outcome is still unconfirmed."
+            narration: "An HTTP 201 confirms receipt. If the app has yet to report the financial outcome, the refund stays pending."
           },
           {
             from: "Provider", to: "Refund API", label: "Report the financial outcome", kind: "event",
-            narration: "The eventual provider result establishes whether the refund completed."
+            narration: "The app resolves or rejects that refund through GraphQL. This callback can arrive while the original HTTP request is still open."
           },
           {
             from: "Refund API", to: "Order tools", label: "Update merchant-visible refund status", kind: "event",
-            narration: "Order tools display the status the provider result supports."
+            narration: "Shopify updates the order transaction. If an adjustment is still due, a background job applies it to the order balance."
           }
         ],
         caption: "Illustrative exchange. Request acknowledgment establishes receipt. The financial outcome determines which final status the merchant can see."
@@ -75,10 +75,10 @@ export const paymentDeepDives: SystemDeepDive[] = [
   {
     slug: "shopify-payments-card-present-gateway",
     focus: "At checkout, a cashier needs a clear next action when an in-person card payment pauses mid-sale.",
-    contribution: "I separated payment start, continuation, and result mapping, refactored provider clients, and added rollout safeguards.",
+    contribution: "I built the card-present refund path, separated payment start and continuation, and gave the gateway a shared result mapper and dedicated provider clients.",
     outcome: {
-      headline: "Prepared for the initial merchant rollout",
-      detail: "The provider-agnostic flow let checkout continue the same sale when a processor required another action."
+      headline: "Tested 4 payment states at the register interface",
+      detail: "My tests covered pending, buyer action required, failure and success. An integration test also reached a completed purchase. The project establishes rollout readiness, with merchant adoption and transaction volume unquantified."
     },
     operation: "Continuing an in-person card payment",
     diagrams: {
@@ -101,15 +101,15 @@ export const paymentDeepDives: SystemDeepDive[] = [
           },
           {
             from: "Checkout", to: "Gateway", label: "Start an in-person payment", kind: "request",
-            narration: "Checkout asks the gateway to start the payment for this sale."
+            narration: "POS sends the gateway the checkout payment reference and a reference to the reader interaction."
           },
           {
             from: "Gateway", to: "Processor", label: "Initiate payment via provider client", kind: "request",
-            narration: "The dedicated client sends the request in the processor’s format."
+            narration: "The payments platform records the chosen processor on the charge. A provider client sends the authorization request in that processor’s format."
           },
           {
             from: "Processor", to: "Gateway", label: "Report additional action required", kind: "response",
-            narration: "This payment needs another action before it can finish."
+            narration: "The processor asks for a PIN. The payments platform saves that outstanding action on the charge."
           },
           {
             from: "Gateway", to: "Checkout", label: "Show the next action", kind: "response",
@@ -117,15 +117,15 @@ export const paymentDeepDives: SystemDeepDive[] = [
           },
           {
             from: "Checkout", to: "Gateway", label: "Continue the existing payment", kind: "request",
-            narration: "After the requested action, checkout sends the existing payment for continuation."
+            narration: "After the buyer enters a PIN, POS sends the new reader interaction with the original payment and challenge references."
           },
           {
             from: "Gateway", to: "Processor", label: "Continue via provider client", kind: "request",
-            narration: "The provider client advances the same payment with its processor."
+            narration: "The gateway checks the outstanding challenge and resumes the charge through the processor selected at the start."
           },
           {
             from: "Processor", to: "Gateway", label: "Return the payment outcome", kind: "response",
-            narration: "The processor returns the result after continuation."
+            narration: "The processor approves the payment in this example. The platform saves the decision against the original charge, even if the processor returns a new reference."
           },
           {
             from: "Gateway", to: "Checkout", label: "Return the mapped result", kind: "response",
@@ -133,7 +133,7 @@ export const paymentDeepDives: SystemDeepDive[] = [
           },
           {
             from: "Checkout", to: "Cashier", label: "Display the sale result", kind: "response",
-            narration: "Checkout shows whether the cashier can complete the sale."
+            narration: "POS shows the sale result. Checkout can finish the order separately once it observes the payment outcome."
           }
         ],
         caption: "Illustrative sequence for a sale that needs an additional action. The same sale stays in progress through continuation. Checkout displays the mapped result."

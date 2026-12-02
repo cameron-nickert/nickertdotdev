@@ -40,3 +40,7 @@ Merchant and payments content, the architecture view, and the shared page integr
 ## Documented implementation maps
 
 Implementation notes under `content/system-deep-dives/` use public-level descriptions grounded in the project briefs. The Architecture tab and its documented whiteboard share those notes. Scale options remain hypothetical. Legacy infrastructure boards retain their board ID and guide coordinates.
+
+## System one-pagers and runtime context
+
+Round 1 and each deep dive read one shared summary. Project implementation, published platform architecture, and unverified deployment details have separate labels. Runtime annotations on the Architecture whiteboard sit beside the existing guide.

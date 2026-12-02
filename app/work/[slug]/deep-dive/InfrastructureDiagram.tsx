@@ -1,6 +1,12 @@
 import type { ImplementationMap, InfrastructureMap } from "@/content/system-deep-dives/types";
 import styles from "./infrastructure-diagram.module.css";
 
+const runtimeStatus = {
+  documented: "Documented",
+  platform: "Platform context",
+  unverified: "Deployment unverified"
+};
+
 type Props = {
   diagram: InfrastructureMap;
   implementation: ImplementationMap;
@@ -65,6 +71,34 @@ export default function InfrastructureDiagram({ diagram, implementation, showSca
           );
         })}
       </ol>
+
+      <section className={styles.runtime} aria-label="Runtime and dependencies">
+        <h3>Runtime and dependencies</h3>
+        <dl className={styles.runtimeGrid}>
+          {implementation.runtime.map(({ title, detail, status }) => (
+            <div key={title} className={styles.runtimeCard} data-status={status}>
+              <dt><span className={styles.runtimeStatus}>{runtimeStatus[status]}</span>{title}</dt>
+              <dd>{detail}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <details className={styles.platformReference}>
+          <summary>Shopify deployment reference · load balancers and MySQL shards</summary>
+          <ol aria-label="Historical Shopify shop-web request path">
+            <li>Shop web request</li>
+            <li>Shop-aware load balancer</li>
+            <li>Application pod and MySQL shard</li>
+          </ol>
+          <p>This is Shopify’s 2021 description of its shop-web platform. Payment service routing, replicas, shard assignments, and fleet sizes are unverified for this project.</p>
+          <p className={styles.platformLinks}>
+            <a href="https://shopify.engineering/mysql-database-shard-balancing-terabyte-scale">Load balancing and shards</a>
+            <a href="https://shopify.engineering/five-common-data-stores-usage">Search and cache technologies</a>
+            <a href="https://shopify.engineering/high-availability-background-jobs">Rails jobs and workers</a>
+            <a href="https://shopify.engineering/e-commerce-at-scale-inside-shopifys-tech-stack">Published Shopify stack</a>
+          </p>
+        </details>
+      </section>
 
       <div className={styles.implementation}>
         <h3>Implementation choices</h3>

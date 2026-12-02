@@ -319,7 +319,33 @@ function documentedImplementation(diagram: InfrastructureMap, implementation: Im
     nodes.push(label(`decision-${index}-detail`, x + 14, decisionY + 14 + title.length * 23, detail.join("\n"), 15, MUTED));
   });
   nodes.push(label("platform-scope", MARGIN, scopeY, scope.join("\n"), 15, MUTED));
+  nodes.push(...runtimeNotes(implementation.runtime));
   return nodes;
+}
+
+function runtimeNotes(boundaries: ImplementationMap["runtime"]): Skeleton[] {
+  const x = WIDTH + 34;
+  const width = 562;
+  const inset = 22;
+  const statusLabels = { documented: "DOCUMENTED", platform: "PLATFORM CONTEXT", unverified: "DEPLOYMENT UNVERIFIED" };
+  const cards = boundaries.map(({ title, detail, status }) => ({
+    title: wrap(title, 50),
+    detail: wrap(detail, 66),
+    status
+  }));
+
+  let y = 73;
+  const nodes: Skeleton[] = [label("runtime-heading", x + inset, 21, "Runtime and dependencies", 24)];
+  cards.forEach(({ title, detail, status }, index) => {
+    const cardHeight = 56 + title.length * 21 + detail.length * 18;
+    nodes.push(rect(`runtime-${index}-card`, x + inset, y, width - inset * 2, cardHeight, status === "unverified" ? CAUTION_FILL : PANEL));
+    nodes.push(label(`runtime-${index}-status`, x + inset + 13, y + 9, statusLabels[status], 12, ACCENT));
+    nodes.push(label(`runtime-${index}-title`, x + inset + 13, y + 29, title.join("\n"), 18));
+    nodes.push(label(`runtime-${index}-detail`, x + inset + 13, y + 34 + title.length * 21, detail.join("\n"), 14, MUTED));
+    y += cardHeight + 12;
+  });
+
+  return [rect("runtime-paper", x, 0, width, y + 10, PAPER), ...nodes];
 }
 
 function stableSeed(id: string) {

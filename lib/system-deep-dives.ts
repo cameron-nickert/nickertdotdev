@@ -6,6 +6,7 @@ import { paymentImplementations } from "@/content/system-deep-dives/implementati
 import type { ImplementationMap, InfrastructureMap } from "@/content/system-deep-dives/types";
 import { merchantDeepDives } from "@/content/system-deep-dives/merchant";
 import { paymentDeepDives } from "@/content/system-deep-dives/payments";
+import { systems } from "@/content/system-deep-dives/summaries";
 import { getWorkBySlug } from "@/lib/work";
 
 const infrastructure: Record<string, InfrastructureMap> = { ...merchantInfrastructure, ...paymentInfrastructure };
@@ -15,17 +16,22 @@ const implementations: Record<string, ImplementationMap> = { ...merchantImplemen
 const deepDives = [...merchantDeepDives, ...paymentDeepDives].map((dive) => {
   const item = getWorkBySlug(dive.slug);
   const project = item
-    ? { title: item.title, organization: item.organization, timeframe: item.year, links: item.links }
+    ? { title: item.title, organization: item.organization, timeframe: item.year, links: item.links, summary: item.summary }
     : projectHistory.find((entry) => entry.slug === dive.slug);
   if (!project) throw new Error(`Missing project for systems design page: ${dive.slug}`);
   const infrastructureMap = infrastructure[dive.slug];
   if (!infrastructureMap) throw new Error(`Missing infrastructure for systems design page: ${dive.slug}`);
+
+  const onePager = systems.find(({ slug }) => slug === dive.slug);
+  if (!onePager) throw new Error(`Missing system one-pager: ${dive.slug}`);
 
   const implementation = implementations[dive.slug];
   if (!implementation) throw new Error(`Missing implementation map for systems design page: ${dive.slug}`);
 
   return {
     ...dive,
+    onePager,
+    summary: project.summary,
     diagrams: { ...dive.diagrams, infrastructure: infrastructureMap, implementation },
     title: project.title,
     organization: project.organization,

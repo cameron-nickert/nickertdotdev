@@ -51,7 +51,14 @@ export type InfrastructureMap = {
   layers: [InfrastructureLayer, InfrastructureLayer, InfrastructureLayer, InfrastructureLayer];
 };
 
+export type RuntimeBoundary = {
+  title: string;
+  detail: string;
+  status: "documented" | "platform" | "unverified";
+};
+
 export type ImplementationMap = {
+  runtime: RuntimeBoundary[];
   boundaries: { stage: 0 | 1 | 2 | 3; title: string; detail: string; technology?: string }[];
   decisions: { title: string; detail: string }[];
   platformScope: string;

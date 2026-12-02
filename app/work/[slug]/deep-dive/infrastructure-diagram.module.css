@@ -281,3 +281,97 @@
     block-size: 9px;
   }
 }
+
+.runtime {
+  margin-block-start: 16px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--infra-line);
+}
+
+.runtime h3 {
+  margin: 0 0 7px;
+  font-size: 1rem;
+}
+
+.runtimeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0;
+}
+
+.runtimeCard {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--infra-line);
+  background: var(--color-panel);
+  overflow-wrap: anywhere;
+}
+
+.runtimeCard[data-status="unverified"] { border-style: dashed; }
+
+.runtimeCard dt {
+  font-size: .86rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.runtimeStatus {
+  display: block;
+  margin-block-end: 3px;
+  color: var(--infra-option);
+  font-size: .67rem;
+  font-weight: 700;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+
+.runtimeCard dd,
+.platformReference p {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: .8rem;
+  line-height: 1.46;
+}
+
+.platformReference {
+  margin-block-start: 9px;
+  padding: 8px 10px;
+  border: 1px dashed var(--infra-line);
+  background: var(--color-panel);
+}
+
+.platformReference summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: .83rem;
+  font-weight: 700;
+}
+
+.platformReference ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+  align-items: center;
+  margin: 7px 0;
+  padding: 0;
+  list-style: none;
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.platformReference li + li::before {
+  margin-inline-end: 9px;
+  color: var(--infra-option);
+  content: "→";
+}
+
+.platformLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+@container infrastructure-map (max-width: 590px) {
+  .runtimeGrid { grid-template-columns: minmax(0, 1fr); }
+}

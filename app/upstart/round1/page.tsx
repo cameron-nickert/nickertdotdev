@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import OrganizationMark from "@/components/OrganizationMark";
-import { projectHistory } from "@/content/project-history";
-import { getSystemDeepDiveHref } from "@/lib/system-deep-dives";
-import { getWorkBySlug } from "@/lib/work";
+import { systems } from "@/content/system-deep-dives/summaries";
+import { getSystemDeepDives } from "@/lib/system-deep-dives";
 import styles from "../upstart.module.css";
-import { systems } from "./systems";
 
 const description = "Four Shopify Payments systems, with example workflows and the design decisions behind them, by Cameron Nickert.";
 
@@ -23,22 +21,11 @@ export const metadata: Metadata = {
   }
 };
 
-const projects = systems.map((system) => {
-  const caseStudy = getWorkBySlug(system.slug);
-  const deepDiveHref = getSystemDeepDiveHref(system.slug);
-  const history = projectHistory.find(({ slug }) => slug === system.slug);
-  if (!history || !deepDiveHref) throw new Error(`Missing portfolio project or deep dive: ${system.slug}`);
-
-  return {
-    ...system,
-    title: caseStudy?.title ?? history.title,
-    summary: caseStudy?.summary ?? history.summary,
-    year: caseStudy?.year ?? history.timeframe,
-    organization: history.organization ?? "Shopify",
-    deepDiveHref,
-    href: caseStudy ? `/work/${system.slug}` : `/work/all#${system.slug}`,
-    linkLabel: caseStudy ? "Read case study" : "View project in archive"
-  };
+const deepDives = getSystemDeepDives();
+const projects = systems.map(({ slug }) => {
+  const project = deepDives.find((dive) => dive.slug === slug);
+  if (!project) throw new Error(`Missing portfolio project: ${slug}`);
+  return project;
 });
 
 export default function RoundOnePage() {
@@ -89,40 +76,40 @@ export default function RoundOnePage() {
               <article key={project.slug} id={project.slug} className={`work-card ${styles.roundCard}`} aria-labelledby={`${project.slug}-title`}>
                 <header>
                   <p className="eyebrow organization-byline">
-                    <OrganizationMark organization={project.organization} />
-                    <span>{project.organization} · {project.year}</span>
+                    {project.organization ? <OrganizationMark organization={project.organization} /> : null}
+                    <span>{project.organization} · {project.timeframe}</span>
                   </p>
                   <h3 className="work-title" id={`${project.slug}-title`}>
-                    <Link className={styles.roundTitleLink} href={project.deepDiveHref}>{project.title}</Link>
+                    <Link className={styles.roundTitleLink} href={project.href}>{project.title}</Link>
                   </h3>
                   <p className="work-summary">{project.summary}</p>
                 </header>
                 <div className={styles.roundOperation}>
-                  <h4>{project.operation}</h4>
+                  <h4>{project.onePager.operation}</h4>
                   <ul className="tag-list" aria-label="Workflow concerns">
-                    {project.stages.map((stage) => <li key={stage} className="tag">{stage}</li>)}
+                    {project.onePager.stages.map((stage) => <li key={stage} className="tag">{stage}</li>)}
                   </ul>
                 </div>
                 <dl className={styles.roundFacts}>
-                  <div><dt>Design choice</dt><dd>{project.decision}</dd></div>
-                  <div><dt>My contribution</dt><dd>{project.contribution}</dd></div>
-                  <div><dt>Outcome</dt><dd>{project.outcome}</dd></div>
+                  <div><dt>Design choice</dt><dd>{project.onePager.decision}</dd></div>
+                  <div><dt>My contribution</dt><dd>{project.onePager.contribution}</dd></div>
+                  <div><dt>Outcome</dt><dd>{project.outcome.headline}. {project.outcome.detail}</dd></div>
                 </dl>
                 <details className={`${styles.roleQuestion} ${styles.roundWalkthrough}`}>
                   <summary><strong>Walk through the flow</strong></summary>
                   <div>
                     <ol className={styles.roleList}>
-                      {project.walkthrough.map((step) => <li key={step}>{step}</li>)}
+                      {project.onePager.walkthrough.map((step) => <li key={step}>{step}</li>)}
                     </ol>
-                    <p><strong>Design takeaway.</strong> {project.takeaway}</p>
+                    <p><strong>Design takeaway.</strong> {project.onePager.takeaway}</p>
                   </div>
                 </details>
                 <div className={styles.roundLinks}>
-                  <Link className={styles.link} href={project.deepDiveHref} aria-label={`Systems design deep dive: ${project.title}`}>
+                  <Link className={styles.link} href={project.href} aria-label={`Systems design deep dive: ${project.title}`}>
                     Systems design deep dive <span aria-hidden="true">↗</span>
                   </Link>
-                  <Link className={styles.link} href={project.href} aria-label={`${project.linkLabel}: ${project.title}`}>
-                    {project.linkLabel} <span aria-hidden="true">↗</span>
+                  <Link className={styles.link} href={project.projectHref} aria-label={`${project.projectLabel}: ${project.title}`}>
+                    {project.projectLabel} <span aria-hidden="true">↗</span>
                   </Link>
                 </div>
               </article>

@@ -4,10 +4,10 @@ export const merchantDeepDives: SystemDeepDive[] = [
   {
     slug: "mb-way-bizum",
     focus: "Merchants needed to complete Bizum-specific requirements in the Shopify Payments setup they already used.",
-    contribution: "I implemented eligibility changes and integrated Bizum’s requirements into the shared merchant settings flow.",
+    contribution: "I implemented managed enablement for MB WAY and the checkout experiment setup for both methods. For Bizum, I connected the merchant checklist, business-information form and readiness check.",
     outcome: {
-      headline: "MB WAY and Bizum reached checkout",
-      detail: "The team introduced MB WAY for eligible buyers in Portugal and Bizum for eligible buyers in Spain. Enhanced Bizum onboarding was still in progress during my work."
+      headline: "2 payment methods reached 2 buyer markets",
+      detail: "The team rolled out MB WAY to eligible checkouts in Portugal and Bizum to eligible checkouts in Spain. The enhanced Bizum merchant setup was still in controlled testing."
     },
     operation: "Completing a Bizum setup requirement",
     diagrams: {
@@ -26,27 +26,27 @@ export const merchantDeepDives: SystemDeepDive[] = [
         messages: [
           {
             from: "Merchant", to: "Setup checklist", label: "Open payment method setup", kind: "request",
-            narration: "The merchant starts Bizum setup to see which requirements they still need to complete."
+            narration: "In Shopify Payments settings, the merchant selects Complete setup for Bizum to see which business details are missing."
           },
           {
             from: "Setup checklist", to: "Merchant", label: "Show the missing requirement", kind: "response",
-            narration: "The checklist identifies the missing information and guides the merchant to the relevant settings."
+            narration: "Selecting the identifier task opens Business Details for the relevant business or representative. Setup can reuse an existing request if the merchant returns."
           },
           {
             from: "Merchant", to: "Merchant settings", label: "Save requested business information", kind: "request",
-            narration: "The merchant provides the required business information in the existing settings and saves it."
+            narration: "The merchant enters the requested identifier in the shared Business Details form and selects Save."
           },
           {
             from: "Merchant settings", to: "Merchant", label: "Confirm the information was saved", kind: "response",
-            narration: "Settings confirms the save. Eligibility may still be pending."
+            narration: "The form confirms that the identifier was saved. The merchant can still see Complete setup while Payments waits for a fresh assessment."
           },
           {
             from: "Merchant settings", to: "Eligibility check", label: "New information becomes available", kind: "event",
-            narration: "A fresh eligibility check needs the updated information, which may become available after the save succeeds."
+            narration: "A background assessment reads the new identifier. Once Payments sees it, eligibility can clear the corresponding setup requirement."
           },
           {
             from: "Eligibility check", to: "Setup checklist", label: "Reflect the latest readiness result", kind: "event",
-            narration: "The checklist reflects the latest result so the merchant can see whether another step is needed."
+            narration: "The task clears and the merchant’s existing setup request can proceed to provider activation. In the observed test, the provider accepted the request for processing. The last observed status was pending."
           }
         ],
         caption: "Intended setup sequence. The final two arrows show information becoming available and readiness changing at separate points in the workflow."
@@ -77,8 +77,8 @@ export const merchantDeepDives: SystemDeepDive[] = [
     focus: "Merchants needed to review flagged orders while routine orders kept their automatic payment capture.",
     contribution: "I championed the workflow and integrated merchant-defined review decisions into payment and order handling, including hold and release.",
     outcome: {
-      headline: "Review workflow tested end to end",
-      detail: "The team implemented the workflow and followed held orders through release, payment, and fulfillment in live test mode. Broader rollout and adoption remain unverified."
+      headline: "4 examples from live test-mode validation",
+      detail: "Recorded cases included partial manual capture, full manual capture, release of two review holds, and authorization expiry. The two-hold order had one successful capture after its final release."
     },
     operation: "Reviewing and releasing a flagged order",
     diagrams: {
@@ -97,19 +97,19 @@ export const merchantDeepDives: SystemDeepDive[] = [
         messages: [
           {
             from: "Review hold", to: "Merchant admin", label: "Show the held order", kind: "event",
-            narration: "A merchant’s rule flags the order. The held order and the reason for review appear in admin."
+            narration: "Payments saves the rule match with the payment. Fulfillment creates the review hold, the order becomes discoverable in the held-order list, and admin shows the reason in its history."
           },
           {
             from: "Merchant admin", to: "Review hold", label: "Request release after review", kind: "request",
-            narration: "After reviewing the order, the merchant can request release if they want it to proceed."
+            narration: "The merchant opens the held order, reviews the triggering rule, and selects Release hold on the fulfillment they want to clear."
           },
           {
             from: "Review hold", to: "Merchant admin", label: "Show hold as released", kind: "response",
-            narration: "The merchant sees that the hold is cleared while payment status remains a separate result."
+            narration: "A successful release confirms that this fulfillment hold has cleared. Other review holds on the same order can still keep automatic capture on hold."
           },
           {
             from: "Review hold", to: "Payment handling", label: "Consider current payment state", kind: "event",
-            narration: "Payment handling considers what has already happened and which capture actions the payment method supports."
+            narration: "A release queues a check for remaining review holds. After the final one clears, an eligible automatic-capture job checks how much is still unpaid and how much the authorization can cover."
           },
           {
             from: "Review hold", to: "Fulfillment", label: "Review no longer blocks fulfillment", kind: "event",
@@ -117,7 +117,7 @@ export const merchantDeepDives: SystemDeepDive[] = [
           },
           {
             from: "Payment handling", to: "Merchant admin", label: "Show current payment status", kind: "event",
-            narration: "The merchant can check payment progress alongside the hold status and see which action may still be needed."
+            narration: "Admin shows the recorded payment outcome. A capture can bring the balance to zero. If the authorization expired during review, the order can show released and unpaid."
           }
         ],
         caption: "Illustrative release sequence. Payment handling and fulfillment are separate concerns after release, and their relative ordering can vary."

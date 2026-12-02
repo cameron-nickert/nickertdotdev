@@ -54,6 +54,26 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
           </section>
         </header>
 
+        <details id="one-pager" className={`panel ${styles.onePager}`}>
+          <summary>System one-pager</summary>
+          <div className={styles.onePagerBody}>
+            <p>{project.summary}</p>
+            <h2>{project.onePager.operation}</h2>
+            <ol className={styles.onePagerStages} aria-label="Workflow concerns">
+              {project.onePager.stages.map((stage) => <li key={stage}>{stage}</li>)}
+            </ol>
+            <ol className={styles.onePagerSteps}>
+              {project.onePager.walkthrough.map((step) => <li key={step}>{step}</li>)}
+            </ol>
+            <dl className={styles.onePagerFacts}>
+              <div><dt>Design choice</dt><dd>{project.onePager.decision}</dd></div>
+              <div><dt>My contribution</dt><dd>{project.onePager.contribution}</dd></div>
+              <div><dt>Outcome</dt><dd>{project.outcome.headline}. {project.outcome.detail}</dd></div>
+              <div><dt>Design takeaway</dt><dd>{project.onePager.takeaway}</dd></div>
+            </dl>
+          </div>
+        </details>
+
         <SystemWorkspace
           title={project.title}
           href={project.href}
