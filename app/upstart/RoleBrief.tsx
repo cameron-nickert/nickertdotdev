@@ -6,9 +6,9 @@ const productUrl = "https://www.upstart.com/lenders/personal-lending-lender-bran
 const questions = [
   {
     topic: "Team & ownership",
-    question: "How does White Label App relate to White Label Platform in the posting?",
-    followUp: "Which surfaces does this team own: borrower applications, partner setup, internal operations, or investor tools? Where do adjacent teams take over?",
-    signal: "Establish the team’s actual boundaries before going deep on architecture."
+    question: "What does this team own end to end, and where are the handoffs with other teams?",
+    followUp: "How is ownership divided across the borrower journey, partner setup, and operational tools? Which cross-team dependencies have the biggest effect on delivery?",
+    signal: "Understand the practical ownership boundaries and where collaboration matters most."
   },
   {
     topic: "Product & onboarding",
@@ -48,7 +48,7 @@ export default function RoleBrief() {
       <summary className={styles.roleSummary}>
         <span className={styles.roleLabel}>Role</span>
         <span className={styles.roleSummaryCopy}>
-          <strong>White Label App / Platform</strong>
+          <strong>White Label team</strong>
           <span>The product, the engineering work, and questions worth asking</span>
         </span>
         <span className={styles.roleExpand} aria-hidden="true">+</span>
@@ -76,10 +76,6 @@ export default function RoleBrief() {
             <li><strong>Own quality:</strong> security, availability, performance, testing, and deployment, alongside cross-functional delivery.</li>
           </ul>
           <p className={styles.roleSmall}>The technology examples include Rails, Kotlin, PostgreSQL, React, Next.js, Python, cloud platforms, and event processing. They describe relevant experience, not a confirmed team stack. <a href={roleUrl}>Official job posting ↗</a></p>
-          <aside className={styles.roleNote}>
-            <strong>Clarify the scope first.</strong>
-            <p>The team introduction emphasizes white-label partner experiences; the responsibilities also mention investors. Confirm how “White Label App” maps to this posting and which products the team directly owns.</p>
-          </aside>
         </section>
 
         <section className={styles.roleBlock} id="role-product" aria-labelledby="role-product-title">
