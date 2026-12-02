@@ -231,7 +231,6 @@ export default function HomePage() {
                 <span className="tone-strong">Big problems.<br />Thoughtful solutions.</span>
                 <span className="tone-lite">Payments, platforms, and products.</span>
               </h2>
-              <Link className="text-link work-opportunity-link" href="/upstart">Portfolio for Upstart ↗</Link>
               <ul className="tag-list" aria-label="Focus areas">
                 {workTags.map((tag) => (
                   <li key={tag} className="tag">

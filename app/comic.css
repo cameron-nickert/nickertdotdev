@@ -151,7 +151,6 @@
 .immersive-comic .work-meta { gap: 18px; }
 .immersive-comic .work-meta .text-link { font-size: 13px; }
 .immersive-comic .work-all-projects-cta { margin-top: 36px; }
-.work-opportunity-link { display: inline-block; margin-bottom: 22px; }
 .immersive-comic .work-grid-additional { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 32px; }
 .immersive-comic .work-card-compact { grid-template-columns: 1fr; }
 .immersive-comic #resume { background-color: #f3e5cb; }
