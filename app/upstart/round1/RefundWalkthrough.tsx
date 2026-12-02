@@ -5,7 +5,7 @@ const diagram = "/work/payment-methods-rollout-refund-api-ppp/deep-dive?from=rou
 
 export default function RefundWalkthrough() {
   return (
-    <section id="refund-walkthrough" className={styles.section} aria-labelledby="refund-walkthrough-title">
+    <section id="refund-detail" className={styles.section} aria-labelledby="refund-walkthrough-title">
       <header className={styles.head}>
         <h2 id="refund-walkthrough-title">Walk through the Unified Refund API</h2>
         <nav className={styles.links} aria-label="Refund walkthrough diagrams">

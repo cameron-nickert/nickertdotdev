@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import InterviewSheet from "./InterviewSheet";
 import RefundWalkthrough from "./RefundWalkthrough";
 import ValuesNotes from "./ValuesNotes";
-import { RoleQuestions } from "../RoleBrief";
 import notes from "./round-one.module.css";
 import Link from "next/link";
 import OrganizationMark from "@/components/OrganizationMark";
+import { merchantCues } from "@/content/system-deep-dives/interview-merchant";
+import { paymentCues } from "@/content/system-deep-dives/interview-payments";
+import { interviewReflections } from "@/content/system-deep-dives/interview-reflections";
 import { systems } from "@/content/system-deep-dives/summaries";
 import { getSystemDeepDives } from "@/lib/system-deep-dives";
 import styles from "../upstart.module.css";
@@ -26,10 +28,13 @@ export const metadata: Metadata = {
 };
 
 const deepDives = getSystemDeepDives();
+const cues = { ...paymentCues, ...merchantCues };
 const projects = systems.map(({ slug }) => {
   const project = deepDives.find((dive) => dive.slug === slug);
   if (!project) throw new Error(`Missing portfolio project: ${slug}`);
-  return project;
+  if (!Object.hasOwn(interviewReflections, slug)) throw new Error(`Missing reflection: ${slug}`);
+  const key = slug as keyof typeof interviewReflections;
+  return { ...project, reflection: interviewReflections[key], probe: cues[key].followUp };
 });
 
 export default function RoundOnePage() {
@@ -37,34 +42,34 @@ export default function RoundOnePage() {
     <main id="main-content" className={`main ${styles.page}`} tabIndex={-1}>
       <div className={`container ${styles.shell} ${notes.shell}`}>
         <InterviewSheet />
-        <RefundWalkthrough />
-        <ValuesNotes />
-
-        <section id="opening" className={notes.block} aria-labelledby="opening-title">
-          <div className={notes.sectionHead}><h2 id="opening-title">Opening and walkthrough</h2><a href="#tldr">Choose a system ↑</a></div>
-          <blockquote>I’m a senior engineer on Shopify’s Payments Platform. I’ve worked on what happens after a customer pays, from refunding an order safely to deciding when a merchant can collect funds. Before Shopify, I worked on identity at Indeed and payments at Ford. I like finding the part that partners can share and owning it all the way to the experience a person sees.</blockquote>
-          <p><strong>Why White Label?</strong> With refunds, the shared API could own retries while each provider owned the financial outcome. With Bizum, we reused merchant setup and added one method’s requirements. I’d bring that same judgment to deciding which parts of a lender’s onboarding can be shared.</p>
-          <h3>Walk one transaction through the diagram</h3>
-          <ol className={notes.pacing}>
-            <li><strong>First 30 seconds</strong>Who is trying to do what? Name the failure that would matter to them.</li>
-            <li><strong>Next minute</strong>Draw the caller, the system that owns the record, and the external dependency. Trace one request.</li>
-            <li><strong>Go one level deeper</strong>Pick the retry, race, or state transition. Explain your choice, the alternative, and what each costs.</li>
-            <li><strong>Close and pause</strong>Give your contribution and the measured or tested outcome. Let the interviewer choose where to zoom in.</li>
-          </ol>
-          <p><strong>If they ask about scale:</strong> identify the hot read, durable write, and slow external call. Say what you observed. If they change the traffic assumptions, ask for volume and latency targets before proposing replicas, caching, or partitioning.</p>
-        </section>
-
-        <section id="ask" className={notes.block} aria-labelledby="ask-title">
-          <div className={notes.sectionHead}><h2 id="ask-title">Questions for Upstart</h2><a href="#tldr">Choose a system ↑</a></div>
-          <p>My first pick is <strong>“What still requires custom engineering when a new lender launches?”</strong> Follow their example into ownership, rollout safety, or how they measure success.</p>
-          <RoleQuestions />
-          <nav className={notes.links} aria-label="Upstart references">
-            <Link href="/upstart">Upstart overview</Link>
-            <a href="/upstart#role-questions">Full role guide and questions</a>
-            <Link href="/resume/fullscreen">Résumé</Link>
-          </nav>
-        </section>
-
+        <details className={notes.drawer}>
+          <summary>What to ask the team</summary>
+          <div id="ask" className={notes.inside}>
+            <ul>
+              <li>On your last lender launch, what still needed custom engineering?</li>
+              <li>What would you want me to own in my first 90 days?</li>
+              <li>Thinking about last week, where did your engineering time go?</li>
+            </ul>
+            <a href="/upstart#role-questions">Full role questions ↗</a>
+          </div>
+        </details>
+        <details className={notes.drawer}>
+          <summary>Core values · one example each</summary>
+          <ValuesNotes />
+        </details>
+        <details className={notes.drawer}>
+          <summary>My introduction and why Upstart</summary>
+          <div id="opening" className={notes.inside}>
+            <p>I’m a senior engineer on Shopify’s Payments Platform. I led a third-party refund migration and helped merchants set up local payment methods. I like owning both the API and what happens to the person using it.</p>
+            <p><strong>Why White Label?</strong> I’d like to bring that experience to lender onboarding: what can every lender share, and what needs to vary?</p>
+          </div>
+        </details>
+        <details className={notes.drawer}>
+          <summary>Refund follow-ups and worked example</summary>
+          <RefundWalkthrough />
+        </details>
+        <details className={notes.drawer}>
+          <summary>Project one-pagers</summary>
         <section id="systems" className={styles.section} aria-labelledby="systems-title">
           <div className={styles.sectionHeading}>
             <h2 id="systems-title">Selected systems</h2>
@@ -111,6 +116,16 @@ export default function RoundOnePage() {
                     <p><strong>Design takeaway.</strong> {project.onePager.takeaway}</p>
                   </div>
                 </details>
+                <details className={styles.roleQuestion}>
+                  <summary><strong>Model, failure case and hindsight</strong></summary>
+                  <div>
+                    <p><strong>Data model.</strong> {project.reflection.model}</p>
+                    <p><strong>Alternative.</strong> {project.reflection.alternative}</p>
+                    <p><strong>{project.probe.question}</strong> {project.probe.answer}</p>
+                    <p><strong>What I learned.</strong> {project.reflection.learned}</p>
+                    <p><strong>Next time.</strong> {project.reflection.improve}</p>
+                  </div>
+                </details>
                 <div className={styles.roundLinks}>
                   <Link className={styles.link} href={`${project.href}#architecture`} aria-label={`Open architecture diagram for ${project.title}`}>
                     Open architecture diagram <span aria-hidden="true">↗</span>
@@ -124,16 +139,7 @@ export default function RoundOnePage() {
           </div>
         </section>
 
-        <section className={styles.closing} aria-labelledby="round-one-fit">
-          <div>
-            <h2 id="round-one-fit">Why this work fits</h2>
-            <p>I like finding what can stay shared when each partner or payment method has different needs. At Upstart, I’m interested in applying that judgment to lender onboarding and the tools people use to manage those workflows.</p>
-          </div>
-          <nav className={styles.contact} aria-label="More about Cameron">
-            <Link href="/upstart">Upstart portfolio</Link>
-            <Link href="/resume/fullscreen">Résumé</Link>
-          </nav>
-        </section>
+        </details>
       </div>
     </main>
   );
