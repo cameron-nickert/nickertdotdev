@@ -4,6 +4,7 @@ import Link from "next/link";
 import CaseArtwork from "@/components/CaseArtwork";
 import OrganizationMark from "@/components/OrganizationMark";
 import PublicProjectLinks from "@/components/PublicProjectLinks";
+import { getSystemDeepDiveHref } from "@/lib/system-deep-dives";
 import { getAllWorkSlugs, getRelatedWorkItems, getWorkBySlug } from "@/lib/work";
 import styles from "./case-study.module.css";
 
@@ -42,6 +43,7 @@ export default async function WorkDetailPage({ params }: PageProps) {
     notFound();
   }
   const relatedItems = getRelatedWorkItems(item);
+  const deepDiveHref = getSystemDeepDiveHref(item.slug);
 
   return (
     <main className="main work-detail-page" id="main-content" tabIndex={-1}>
@@ -58,6 +60,9 @@ export default async function WorkDetailPage({ params }: PageProps) {
               <div className={styles.heroLinks}>
                 <Link className="text-link" href="/work/all">All projects</Link>
                 <a className="text-link" href="#outcome">See the outcome</a>
+                {deepDiveHref && (
+                  <Link className="text-link" href={deepDiveHref}>Systems design deep dive</Link>
+                )}
               </div>
             </div>
             <div className="work-hero-media">

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import OrganizationMark from "@/components/OrganizationMark";
 import { projectHistory } from "@/content/project-history";
+import { getSystemDeepDiveHref } from "@/lib/system-deep-dives";
 import { getWorkBySlug } from "@/lib/work";
 import styles from "../upstart.module.css";
 import { systems } from "./systems";
@@ -24,8 +25,9 @@ export const metadata: Metadata = {
 
 const projects = systems.map((system) => {
   const caseStudy = getWorkBySlug(system.slug);
+  const deepDiveHref = getSystemDeepDiveHref(system.slug);
   const history = projectHistory.find(({ slug }) => slug === system.slug);
-  if (!history) throw new Error(`Missing portfolio project: ${system.slug}`);
+  if (!history || !deepDiveHref) throw new Error(`Missing portfolio project or deep dive: ${system.slug}`);
 
   return {
     ...system,
@@ -33,6 +35,7 @@ const projects = systems.map((system) => {
     summary: caseStudy?.summary ?? history.summary,
     year: caseStudy?.year ?? history.timeframe,
     organization: history.organization ?? "Shopify",
+    deepDiveHref,
     href: caseStudy ? `/work/${system.slug}` : `/work/all#${system.slug}`,
     linkLabel: caseStudy ? "Read case study" : "View project in archive"
   };
@@ -89,7 +92,9 @@ export default function RoundOnePage() {
                     <OrganizationMark organization={project.organization} />
                     <span>{project.organization} · {project.year}</span>
                   </p>
-                  <h3 className="work-title" id={`${project.slug}-title`}>{project.title}</h3>
+                  <h3 className="work-title" id={`${project.slug}-title`}>
+                    <Link className={styles.roundTitleLink} href={project.deepDiveHref}>{project.title}</Link>
+                  </h3>
                   <p className="work-summary">{project.summary}</p>
                 </header>
                 <div className={styles.roundOperation}>
@@ -112,9 +117,14 @@ export default function RoundOnePage() {
                     <p><strong>Design takeaway.</strong> {project.takeaway}</p>
                   </div>
                 </details>
-                <Link className={styles.link} href={project.href} aria-label={`${project.linkLabel}: ${project.title}`}>
-                  {project.linkLabel} <span aria-hidden="true">↗</span>
-                </Link>
+                <div className={styles.roundLinks}>
+                  <Link className={styles.link} href={project.deepDiveHref} aria-label={`Systems design deep dive: ${project.title}`}>
+                    Systems design deep dive <span aria-hidden="true">↗</span>
+                  </Link>
+                  <Link className={styles.link} href={project.href} aria-label={`${project.linkLabel}: ${project.title}`}>
+                    {project.linkLabel} <span aria-hidden="true">↗</span>
+                  </Link>
+                </div>
               </article>
             ))}
           </div>

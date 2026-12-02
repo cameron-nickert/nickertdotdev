@@ -6,6 +6,7 @@ import PublicProjectLinks from "@/components/PublicProjectLinks";
 import YearJumpSelect from "../../../components/YearJumpSelect";
 import ArchiveYearEffects from "@/components/ArchiveYearEffects";
 import { projectHistory } from "@/content/project-history";
+import { getSystemDeepDiveHref } from "@/lib/system-deep-dives";
 import { getAllWorkSlugs } from "@/lib/work";
 
 export const metadata: Metadata = {
@@ -160,52 +161,64 @@ export default function AllProjectsPage() {
             </div>
             <div className="container">
               <div className="work-all-year-tiles">
-                {group.projects.map((project, index) => (
-                  <article
-                    key={project.slug}
-                    id={project.slug}
-                    className="panel angled-panel project-history-tile"
-                    data-side={index % 2 === 0 ? "left" : "right"}
-                  >
-                    <p className="eyebrow organization-byline">
-                      {project.organization ? <OrganizationMark organization={project.organization} /> : null}
-                      {project.organization
-                        ? `${project.organization} · ${project.timeframe}`
-                        : project.timeframe}
-                    </p>
-                    <h2 className="section-title">{project.title}</h2>
-                    <p className="body-copy">{project.summary}</p>
+                {group.projects.map((project, index) => {
+                  const hasCaseStudy = caseStudySlugs.has(project.slug);
+                  const deepDiveHref = getSystemDeepDiveHref(project.slug);
 
-                    <ul className="resume-list" aria-label={`${project.title} details`}>
-                      {project.details.map((detail) => (
-                        <li key={`${project.slug}-${detail}`} className="body-copy">
-                          {detail}
-                        </li>
-                      ))}
-                    </ul>
+                  return (
+                    <article
+                      key={project.slug}
+                      id={project.slug}
+                      className="panel angled-panel project-history-tile"
+                      data-side={index % 2 === 0 ? "left" : "right"}
+                    >
+                      <p className="eyebrow organization-byline">
+                        {project.organization ? <OrganizationMark organization={project.organization} /> : null}
+                        {project.organization
+                          ? `${project.organization} · ${project.timeframe}`
+                          : project.timeframe}
+                      </p>
+                      <h2 className="section-title">{project.title}</h2>
+                      <p className="body-copy">{project.summary}</p>
 
-                    <ul className="tag-list" aria-label={`${project.title} technologies`}>
-                      {project.technologies.map((technology) => (
-                        <li key={`${project.slug}-${technology}`} className="tag">
-                          {technology}
-                        </li>
-                      ))}
-                    </ul>
-                    {caseStudySlugs.has(project.slug) && (
-                      <div className="hero-actions">
-                        <Link className="text-link" href={`/work/${project.slug}`} aria-label={`Read the ${project.title} case study`}>
-                          Read case study
-                        </Link>
-                      </div>
-                    )}
-                    {project.links?.length ? (
-                      <details className="archive-public-references">
-                        <summary>Public references</summary>
-                        <PublicProjectLinks links={project.links} />
-                      </details>
-                    ) : null}
-                  </article>
-                ))}
+                      <ul className="resume-list" aria-label={`${project.title} details`}>
+                        {project.details.map((detail) => (
+                          <li key={`${project.slug}-${detail}`} className="body-copy">
+                            {detail}
+                          </li>
+                        ))}
+                      </ul>
+
+                      <ul className="tag-list" aria-label={`${project.title} technologies`}>
+                        {project.technologies.map((technology) => (
+                          <li key={`${project.slug}-${technology}`} className="tag">
+                            {technology}
+                          </li>
+                        ))}
+                      </ul>
+                      {(hasCaseStudy || deepDiveHref) && (
+                        <div className="hero-actions">
+                          {hasCaseStudy && (
+                            <Link className="text-link" href={`/work/${project.slug}`} aria-label={`Read the ${project.title} case study`}>
+                              Read case study
+                            </Link>
+                          )}
+                          {deepDiveHref && (
+                            <Link className="text-link" href={deepDiveHref} aria-label={`Systems design deep dive: ${project.title}`}>
+                              Systems design deep dive
+                            </Link>
+                          )}
+                        </div>
+                      )}
+                      {project.links?.length ? (
+                        <details className="archive-public-references">
+                          <summary>Public references</summary>
+                          <PublicProjectLinks links={project.links} />
+                        </details>
+                      ) : null}
+                    </article>
+                  );
+                })}
               </div>
             </div>
           </div>

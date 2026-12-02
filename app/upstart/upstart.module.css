@@ -547,4 +547,6 @@
 .roundFacts dd { margin: 0; color: var(--color-muted); }
 .roundWalkthrough { border: 1px solid var(--rule); }
 .roundWalkthrough .roleList { margin-top: 0; font-size: .9rem; }
-.roundCard > .link { justify-self: start; }
+.roundTitleLink { text-decoration: none; }
+.roundTitleLink:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .11em; }
+.roundLinks { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
