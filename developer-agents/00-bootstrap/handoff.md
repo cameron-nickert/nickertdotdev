@@ -48,3 +48,7 @@ Round 1 and each deep dive read one shared summary. Project implementation, publ
 ## System architecture diagrams
 
 The architecture view and drawing room share a logical graph for each project. The graph, responsive renderer, and whiteboard guides have separate owners. Keep documented component roles distinct from deployment examples and preserve existing room coordinates when introducing a new guide.
+
+## Round 1 interview sheet
+
+Round 1 opens with project selection and speaking notes at #tldr. Each project’s notes use the public case study, and detailed diagrams can return to the selected notes when opened from this sheet.

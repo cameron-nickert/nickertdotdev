@@ -12,6 +12,7 @@ type View = "sequence" | "architecture";
 type Selection = { view: View; scale: boolean; failure: boolean };
 type Props = Pick<SystemDeepDive, "operation" | "decision" | "exception"> & {
   title: string;
+  slug: string;
   href: string;
   sequence: SystemDeepDive["diagrams"]["sequence"];
   graph: SystemTopology;
@@ -33,13 +34,15 @@ function readSelection(hash: string): Selection {
   return hash === "#failure-modes" ? { ...sequenceView, failure: true } : sequenceView;
 }
 
-export default function SystemWorkspace({ title, href, operation, sequence, infrastructure, graph, implementation, decision, exception }: Props) {
+export default function SystemWorkspace({ title, slug, href, operation, sequence, infrastructure, graph, implementation, decision, exception }: Props) {
   const [selection, setSelection] = useState(sequenceView);
   const [failureVisits, setFailureVisits] = useState(0);
+  const [fromRoundOne, setFromRoundOne] = useState(false);
   const { view, scale, failure } = selection;
 
   useEffect(() => {
     function syncSelection() {
+      setFromRoundOne(new URLSearchParams(window.location.search).get("from") === "round1");
       const hash = window.location.hash;
       if (systemAnchors.includes(hash.slice(1)) || hash === "#system" || !hash) {
         setSelection(readSelection(hash));
@@ -104,6 +107,9 @@ export default function SystemWorkspace({ title, href, operation, sequence, infr
             ))}
           </div>
           <div className={styles.systemActions}>
+            {fromRoundOne ? (
+              <Link className="text-link" href={`/upstart/round1#interview-${slug}`}>Back to interview notes</Link>
+            ) : null}
             {view === "architecture" ? (
               <label className={styles.scaleToggle}>
                 <input type="checkbox" checked={scale} onChange={(event) => navigate(event.target.checked ? "#scale" : "#architecture")} />

@@ -75,6 +75,7 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
         </details>
 
         <SystemWorkspace
+          slug={project.slug}
           title={project.title}
           href={project.href}
           operation={project.operation}

@@ -42,6 +42,19 @@ const questions = [
   }
 ];
 
+export function RoleQuestions() {
+  return (
+    <div className={styles.roleQuestions}>
+      {questions.map(({ topic, question, followUp, signal }) => (
+        <details key={topic} className={styles.roleQuestion}>
+          <summary><span>{topic}</span><strong>{question}</strong></summary>
+          <div><p>{followUp}</p><p className={styles.roleSmall}>{signal}</p></div>
+        </details>
+      ))}
+    </div>
+  );
+}
+
 export default function RoleBrief() {
   return (
     <details className={styles.roleBrief} id="role">
@@ -105,14 +118,7 @@ export default function RoleBrief() {
           <p className={styles.roleSourceLabel}>Conversation guide</p>
           <h3 id="role-questions-title">Questions that reveal how the team works</h3>
           <p className={styles.roleSmall}>Start with ownership and the next partner launch. Use the follow-ups where the conversation is most useful.</p>
-          <div className={styles.roleQuestions}>
-            {questions.map(({ topic, question, followUp, signal }) => (
-              <details key={topic} className={styles.roleQuestion}>
-                <summary><span>{topic}</span><strong>{question}</strong></summary>
-                <div><p>{followUp}</p><p className={styles.roleSmall}>{signal}</p></div>
-              </details>
-            ))}
-          </div>
+          <RoleQuestions />
         </section>
         <p className={styles.roleFootnote}>Based on Upstart’s public posting and product materials, reviewed December 2, 2026. Open questions are prompts for discussion, not claims about the team.</p>
       </div>

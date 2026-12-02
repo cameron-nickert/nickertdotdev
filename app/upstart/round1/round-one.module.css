@@ -1,0 +1,13 @@
+.shell { padding-block-start: clamp(14px, 2.5vw, 32px); }
+.block { margin-top: 24px; padding: clamp(14px, 2vw, 24px); border: 1px solid var(--rule); background: var(--panel); scroll-margin-top: 96px; }
+.block h2, .block h3 { margin: 0; }
+.block h2 { font: 400 clamp(1.6rem, 3vw, 2.3rem)/1.05 var(--font-display); }
+.block h3 { font-size: 1rem; }
+.block p, .block blockquote { max-width: 85ch; margin: 12px 0; font-size: .94rem; line-height: 1.5; }
+.block blockquote { border-inline-start: 3px solid var(--accent); padding-inline-start: 12px; }
+.sectionHead, .links { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
+.links { justify-content: flex-start; margin-top: 14px; }
+.sectionHead a, .links a { font-weight: 700; font-size: .88rem; text-underline-offset: .2em; }
+.pacing { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,195px),1fr)); margin: 8px 0; padding: 0; gap: 10px; list-style: none; }
+.pacing li { border-top: 1px solid var(--rule); padding: 6px 0; font-size: .9rem; line-height: 1.45; }
+.pacing strong { display: block; color: var(--accent); }

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import InterviewSheet from "./InterviewSheet";
+import { RoleQuestions } from "../RoleBrief";
+import notes from "./round-one.module.css";
 import Link from "next/link";
 import OrganizationMark from "@/components/OrganizationMark";
 import { systems } from "@/content/system-deep-dives/summaries";
@@ -9,7 +11,7 @@ import styles from "../upstart.module.css";
 const description = "Four Shopify Payments systems, with example workflows and the design decisions behind them, by Cameron Nickert.";
 
 export const metadata: Metadata = {
-  title: "For Upstart · Payments Systems",
+  title: "For Upstart · Systems Interview Notes",
   description,
   alternates: { canonical: "/upstart/round1" },
   robots: { index: false, follow: true },
@@ -31,32 +33,33 @@ const projects = systems.map(({ slug }) => {
 export default function RoundOnePage() {
   return (
     <main id="main-content" className={`main ${styles.page}`} tabIndex={-1}>
-      <div className={`container ${styles.shell}`}>
-        <header className={styles.cover}>
-          <div className={styles.coverCopy}>
-            <p className={`eyebrow ${styles.kicker}`}>For Upstart’s White Label Platform team</p>
-            <h1>Four systems for moving money.</h1>
-            <p className={styles.intro}>
-              I’m <strong>Cameron Nickert</strong>, a Senior Software Engineer on Shopify’s Payments Platform.
-              These projects show how I approach shared financial infrastructure, partner-specific requirements, and the workflows people use every day.
-            </p>
-            <div className={styles.actions}>
-              <a className={`button ${styles.primary}`} href="#systems">Explore the systems <span aria-hidden="true">↓</span></a>
-              <Link className={styles.link} href="/resume/fullscreen">Read my résumé <span aria-hidden="true">↗</span></Link>
-            </div>
-          </div>
-          <figure className={styles.portrait}>
-            <Image
-              src="/assets/scene-01-hero/portrait-cameron.png"
-              alt="Comic portrait of Cameron Nickert"
-              width={928}
-              height={1152}
-              sizes="(max-width: 600px) 1px, (max-width: 760px) 210px, 320px"
-              fetchPriority="high"
-            />
-            <figcaption>Shopify Payments Platform</figcaption>
-          </figure>
-        </header>
+      <div className={`container ${styles.shell} ${notes.shell}`}>
+        <InterviewSheet />
+
+        <section id="opening" className={notes.block} aria-labelledby="opening-title">
+          <div className={notes.sectionHead}><h2 id="opening-title">Opening and walkthrough</h2><a href="#tldr">Choose a system ↑</a></div>
+          <blockquote>I’m a senior engineer on Shopify’s Payments Platform. I’ve worked on what happens after a customer pays, from refunding an order safely to deciding when a merchant can collect funds. Before Shopify, I worked on identity at Indeed and payments at Ford. I like finding the part that partners can share and owning it all the way to the experience a person sees.</blockquote>
+          <p><strong>Why White Label?</strong> With refunds, the shared API could own retries while each provider owned the financial outcome. With Bizum, we reused merchant setup and added one method’s requirements. I’d bring that same judgment to deciding which parts of a lender’s onboarding can be shared.</p>
+          <h3>Walk one transaction through the diagram</h3>
+          <ol className={notes.pacing}>
+            <li><strong>First 30 seconds</strong>Who is trying to do what? Name the failure that would matter to them.</li>
+            <li><strong>Next minute</strong>Draw the caller, the system that owns the record, and the external dependency. Trace one request.</li>
+            <li><strong>Go one level deeper</strong>Pick the retry, race, or state transition. Explain your choice, the alternative, and what each costs.</li>
+            <li><strong>Close and pause</strong>Give your contribution and the measured or tested outcome. Let the interviewer choose where to zoom in.</li>
+          </ol>
+          <p><strong>If they ask about scale:</strong> identify the hot read, durable write, and slow external call. Say what you observed. If they change the traffic assumptions, ask for volume and latency targets before proposing replicas, caching, or partitioning.</p>
+        </section>
+
+        <section id="ask" className={notes.block} aria-labelledby="ask-title">
+          <div className={notes.sectionHead}><h2 id="ask-title">Questions for Upstart</h2><a href="#tldr">Choose a system ↑</a></div>
+          <p>My first pick is <strong>“What still requires custom engineering when a new lender launches?”</strong> Follow their example into ownership, rollout safety, or how they measure success.</p>
+          <RoleQuestions />
+          <nav className={notes.links} aria-label="Upstart references">
+            <Link href="/upstart">Upstart overview</Link>
+            <a href="/upstart#role-questions">Full role guide and questions</a>
+            <Link href="/resume/fullscreen">Résumé</Link>
+          </nav>
+        </section>
 
         <section id="systems" className={styles.section} aria-labelledby="systems-title">
           <div className={styles.sectionHeading}>
