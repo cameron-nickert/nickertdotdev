@@ -38,8 +38,7 @@
 
 .controls,
 .boardChooser,
-.invite,
-.entry {
+.invite {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

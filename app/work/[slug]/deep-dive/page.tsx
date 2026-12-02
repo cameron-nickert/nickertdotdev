@@ -6,7 +6,6 @@ import PublicProjectLinks from "@/components/PublicProjectLinks";
 import { getSystemDeepDives } from "@/lib/system-deep-dives";
 import { ArchitectureDiagram, FailureDiagram, SequenceDiagram } from "./Diagrams";
 import FlowPresentation from "./FlowPresentation";
-import MarkupEntry from "./MarkupEntry";
 import styles from "./deep-dive.module.css";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -64,7 +63,7 @@ export default async function SystemDeepDivePage({ params }: PageProps) {
             <dd>{project.constraint}</dd>
           </dl>
           <div className={styles.links}>
-            <MarkupEntry href={`${project.href}/markup`} />
+            <Link className="text-link" href={`${project.href}/markup`}>Open live markup</Link>
             <a className="text-link" href="#presentation">Present the flow</a>
             <a className="text-link" href="#outcome">See the impact</a>
             <Link className="text-link" href={project.projectHref}>{project.projectLabel}</Link>
